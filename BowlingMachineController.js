@@ -45,19 +45,19 @@ class BowlingMachineController {
       },
       {
         name: 'G3_90_100', speeds: new Set([90, 100]),
-        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 0, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10 },
+        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 0, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 65 },
       },
       {
         name: 'G4_110_120', speeds: new Set([110, 120]),
-        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10 },
+        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 70 },
       },
       {
         name: 'G5_130_140', speeds: new Set([130, 140]),
-        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -160, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10 },
+        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -160, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 80 },
       },
       {
         name: 'G6_150_160', speeds: new Set([150, 160]),
-        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10 },
+        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 90 },
       },
     ];
 
@@ -806,6 +806,11 @@ class BowlingMachineController {
     const bLRPM = bLR('L_RPM'), bRRPM = bLR('R_RPM');
     const adjL = Math.round(bLRPM);
     const adjR = swingLevel === 0 ? adjL : Math.round(bRRPM);
+    if (speed >= 100 && tY > 25 && tY < 40) {
+      const gp = this.getGroupParams(speed);
+      const correction = (gp.midRangeTiltCorrection || 0) * (tY - 25) * (40 - tY) / 56.25;
+      tiltBase += correction;
+    }
     panBase = this.clampRange('pan', this.round1(panBase)); tiltBase = this.clampRange('tilt', Math.round(tiltBase));
     const result = { pan: panBase, panActual: panBase, tilt: tiltBase, tiltActual: tiltBase, leftTilt: Math.round(this.clampLRTilt(cL)), leftTiltActual: Math.round(this.clampLRTilt(cL)), rightTilt: Math.round(this.clampLRTilt(cR)), rightTiltActual: Math.round(this.clampLRTilt(cR)), leftRPM: adjL, rightRPM: adjR, usedPoints: best.length, accuracy: this.calculateAccuracyScore(best, tX, tY), confidence: this.calculateConfidenceScore(best, tol), avgDistance: best.reduce((s, p) => s + p.distance, 0) / best.length };
     this.setCachedResult(ck, result); return result;

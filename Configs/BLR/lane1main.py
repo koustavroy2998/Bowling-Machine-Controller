@@ -246,7 +246,13 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             spin_level = 0
         coords = pos_coords[position]
         c = CENTRE_BASELINES[speed]
-        base_rpm = float(speed_rpm_map[speed])
+        # Swing deliveries need extra wheel energy; use the next speed's RPM as the base
+        # so the ball actually travels at the requested speed despite the swing energy loss.
+        if swing_level != 0:
+            next_idx = min(speeds.index(speed) + 1, len(speeds) - 1)
+            base_rpm = float(speed_rpm_map[speeds[next_idx]])
+        else:
+            base_rpm = float(speed_rpm_map[speed])
         gp = group_params_for_speed(speed)
 
         s_sign = int(np.sign(swing_level))
