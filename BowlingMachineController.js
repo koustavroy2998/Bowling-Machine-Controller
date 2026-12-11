@@ -61,6 +61,8 @@ class BowlingMachineController {
       },
     ];
 
+    this._loadVersion = 0;
+
     this.interpolationCache = new Map();
     this.cacheTimestamps = new Map();
     this.cacheAccessCount = new Map();
@@ -751,15 +753,37 @@ class BowlingMachineController {
 
   async loadJsonData() {
     if (this.loadingPromise) return this.loadingPromise;
+    const myVersion = ++this._loadVersion;
     this.loadingPromise = new Promise(async (resolve, reject) => {
       try {
         const r = await fetch('bowling_data.json');
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (myVersion !== this._loadVersion) return;
         this.jsonData = await r.json();
         this.importSpeedGroupsFromJson(this.jsonData.generation_metadata);
         this.isDataLoaded = true;
         resolve(this.jsonData);
-      } catch (e) { this.isDataLoaded = false; reject(e); }
+      } catch (e) { if (myVersion === this._loadVersion) { this.isDataLoaded = false; reject(e); } }
+    });
+    return this.loadingPromise;
+  }
+
+  async loadFromUrl(url) {
+    const myVersion = ++this._loadVersion;
+    this.jsonData = null;
+    this.isDataLoaded = false;
+    this.loadingPromise = null;
+    this.interpolationCache.clear();
+    this.loadingPromise = new Promise(async (resolve, reject) => {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (myVersion !== this._loadVersion) return;
+        this.jsonData = await r.json();
+        this.importSpeedGroupsFromJson(this.jsonData.generation_metadata);
+        this.isDataLoaded = true;
+        resolve(this.jsonData);
+      } catch (e) { if (myVersion === this._loadVersion) { this.isDataLoaded = false; reject(e); } }
     });
     return this.loadingPromise;
   }

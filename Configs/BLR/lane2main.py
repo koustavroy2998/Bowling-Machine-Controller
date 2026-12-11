@@ -464,7 +464,7 @@ if __name__ == "__main__":
         speed_group_tuning=custom_speed_group_tuning,
         pan_offset=0,
         tilt_offset=0,
-        output_filename="pitch-mapping.json"
+        output_filename="lane2.json"
     )
 
     # Verification test

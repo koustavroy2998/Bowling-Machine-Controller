@@ -595,12 +595,75 @@
         /* keep table cells from clipping tooltips */
         .calib-table th,
         .calib-table td { overflow: visible; }
+
+        /* ── Lane selector ── */
+        .lane-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1e1b4b;
+            color: #c7d2fe;
+            padding: 10px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            font-size: 14px;
+        }
+
+        .lane-selector label { font-weight: 600; color: #a5b4fc; white-space: nowrap; }
+
+        .lane-selector select {
+            padding: 6px 10px;
+            border: 1px solid #4338ca;
+            border-radius: 6px;
+            background: #312e81;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .lane-selector select:focus { outline: none; border-color: #818cf8; }
+
+        .lane-status {
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+        .lane-status.ok  { color: #86efac; }
+        .lane-status.err { color: #fca5a5; }
+        .lane-status.loading { color: #fde68a; }
+
+        /* ── Delta badge (shown when value differs from hardcoded default) ── */
+        .delta-badge {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 700;
+            min-width: 28px;
+            line-height: 1;
+            vertical-align: middle;
+        }
+        .delta-badge.pos { color: #15803d; }
+        .delta-badge.neg { color: #b91c1c; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🎳 Bowling Machine Controller</h1>
-        
+
+        <!-- ── Centre / Lane selector ── -->
+        <div class="lane-selector">
+            <label>Centre:</label>
+            <select id="centreSelect" onchange="onCentreChange()">
+                <option value="BLR">BLR</option>
+                <option value="HOU">HOU</option>
+                <option value="NYC">NYC</option>
+            </select>
+            <label>Lane:</label>
+            <select id="laneSelect" onchange="loadLaneJson()"></select>
+            <span id="laneStatus" class="lane-status"></span>
+            <button id="setDefaultBtn" onclick="setAsDefault()" style="margin-left:auto;padding:5px 12px;background:#4338ca;color:white;border:1px solid #818cf8;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;min-width:auto;transform:none;" title="Mark current lane as the calibration baseline for delta comparisons">Set as Default</button>
+        </div>
+
         <div class="input-section">
             <div class="input-row">
                 <div class="input-group">
@@ -727,6 +790,8 @@
     
     <script>
         let bowlingController;
+        let calibPopulatedFromData = false;
+        let defaultSpeedGroups = null;
         
         function initializeController() {
             try {
@@ -883,6 +948,8 @@
             
             resultDiv.innerHTML = html;
             resultDiv.style.display = 'block';
+
+            if (!calibPopulatedFromData) populateCalibFromLoadedData();
         }
 
         function showMetrics() {
@@ -1040,9 +1107,12 @@
 
         // Auto-update configuration when inputs change
         document.addEventListener('DOMContentLoaded', function() {
-            buildCalibTable();
+            onCentreChange();   // populate lane dropdown for default centre (BLR)
+            buildCalibTable();  // must run before loadDefaultJson so inputs exist
             buildRpmGrid();
+            loadDefaultJson();  // update data-default attrs from Configs/default.json (baseline for delta badges)
             initializeController();
+            loadLaneJson();     // override default load with the selected lane JSON
             
             // Swing and spin are exclusive: picking a non-zero level for one resets the other to 0
             const swingSel = document.getElementById('swingLevel');
@@ -1154,7 +1224,8 @@
                     tbodyRows = SPEED_GROUPS.map(g => {
                         const cells = section.cols.map(col => {
                             const id = `g_${g.key}_${col.param}`;
-                            return `<td><input type="number" id="${id}" value="${ALIGN_DEFAULTS[col.param]}" step="1" oninput="onCalibChange(this,'${col.param}','${g.key}')"></td>`;
+                            const def = ALIGN_DEFAULTS[col.param];
+                            return `<td><input type="number" id="${id}" value="${def}" data-default="${def}" step="1" oninput="onCalibChange(this,'${col.param}','${g.key}')"> <span id="${id}_delta" class="delta-badge"></span></td>`;
                         }).join('');
                         return `<tr><td>${g.label}</td><td>${g.speeds}</td>${cells}</tr>`;
                     }).join('');
@@ -1183,7 +1254,7 @@
                                 const id = `g_${g.key}_${sg.effect}_${lv}`;
                                 const def = LEVEL_DEFAULTS[sg.effect][lv];
                                 const cls = lv === 5 && sgIdx < lastSgIdx ? 'lv-sep' : 'lv-cell';
-                                return `<td class="${cls}"><input type="number" id="${id}" value="${def}" step="1" oninput="onCalibChange(this,'${sg.effect}_${lv}','${g.key}')"></td>`;
+                                return `<td class="${cls}"><input type="number" id="${id}" value="${def}" data-default="${def}" step="1" oninput="onCalibChange(this,'${sg.effect}_${lv}','${g.key}')"> <span id="${id}_delta" class="delta-badge"></span></td>`;
                             }).join('');
                         }).join('');
                         return `<tr><td>${g.label}</td><td>${g.speeds}</td>${cells}</tr>`;
@@ -1197,11 +1268,136 @@
             });
         }
 
+        // ── Default JSON (baseline for delta badges) ─────────────
+        async function loadDefaultJson() {
+            try {
+                const res = await fetch('/default-config');
+                if (!res.ok) return; // server not running or no default.json — keep hardcoded defaults
+                const data = await res.json();
+                const sg = data?.generation_metadata?.speed_groups;
+                if (!sg) return;
+                defaultSpeedGroups = sg;
+                updateDefaultsFromJson(sg);
+            } catch (e) {
+                // server not running — keep JS hardcoded defaults silently
+            }
+        }
+
+        function updateDefaultsFromJson(sg) {
+            SPEED_GROUPS.forEach(g => {
+                const group = sg[g.key];
+                if (!group) return;
+                ['pan_offset', 'tilt_offset', 'lr_tilt_offset'].forEach(param => {
+                    const el = document.getElementById(`g_${g.key}_${param}`);
+                    if (el && group[param] !== undefined) el.dataset.default = group[param];
+                });
+                ['swing_pan', 'swing_tilt', 'spin_lr_tilt', 'spin_tilt', 'spin_pan'].forEach(effect => {
+                    const map = group[effect];
+                    if (!map) return;
+                    for (let lv = 1; lv <= 5; lv++) {
+                        const el = document.getElementById(`g_${g.key}_${effect}_${lv}`);
+                        const val = map[lv] ?? map[String(lv)];
+                        if (el && val !== undefined) el.dataset.default = val;
+                    }
+                });
+            });
+            document.querySelectorAll('#calibTableContainer input[type=number]').forEach(updateDelta);
+        }
+
+        async function setAsDefault() {
+            const centre = document.getElementById('centreSelect').value;
+            const lane   = document.getElementById('laneSelect').value;
+            const btn    = document.getElementById('setDefaultBtn');
+            btn.disabled = true;
+            btn.textContent = 'Setting…';
+            try {
+                const res = await fetch('/set-default', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ centre, lane: parseInt(lane) }),
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    btn.textContent = '✓ Set!';
+                    await loadDefaultJson();
+                    setTimeout(() => { btn.textContent = 'Set as Default'; btn.disabled = false; }, 2000);
+                } else {
+                    btn.textContent = `✗ ${data.message}`;
+                    setTimeout(() => { btn.textContent = 'Set as Default'; btn.disabled = false; }, 3000);
+                }
+            } catch (e) {
+                btn.textContent = '✗ No server';
+                setTimeout(() => { btn.textContent = 'Set as Default'; btn.disabled = false; }, 3000);
+            }
+        }
+
+        // ── Centre / Lane selector ───────────────────────────────
+        const LANE_CONFIG = {
+            BLR: [1, 2],
+            HOU: [1, 2, 3, 4, 5, 6, 7],
+            NYC: [1, 2, 3, 4, 5],
+        };
+
+        function onCentreChange() {
+            const centre = document.getElementById('centreSelect').value;
+            const laneSelect = document.getElementById('laneSelect');
+            laneSelect.innerHTML = '';
+            LANE_CONFIG[centre].forEach(n => {
+                const opt = document.createElement('option');
+                opt.value = n;
+                opt.textContent = `Lane ${n}`;
+                laneSelect.appendChild(opt);
+            });
+            loadLaneJson();
+        }
+
+        async function loadLaneJson() {
+            if (!bowlingController) return;
+            const centre = document.getElementById('centreSelect').value;
+            const lane   = document.getElementById('laneSelect').value;
+            const url    = `Configs/${centre}/lane${lane}.json`;
+            const st     = document.getElementById('laneStatus');
+
+            st.className = 'lane-status loading';
+            st.textContent = 'Loading…';
+
+            try {
+                await bowlingController.loadFromUrl(url);
+                calibPopulatedFromData = false;
+                st.className = 'lane-status ok';
+                st.textContent = `✓ ${centre} · Lane ${lane}`;
+                getConfig();
+            } catch (e) {
+                st.className = 'lane-status err';
+                st.textContent = `✗ Not found — run lane${lane}main.py first`;
+                document.getElementById('result').style.display = 'none';
+            }
+        }
+
+        // ── Delta badge ──────────────────────────────────────────
+        function updateDelta(inputEl) {
+            const def = parseFloat(inputEl.dataset.default);
+            if (isNaN(def)) return;
+            const cur = parseFloat(inputEl.value);
+            if (isNaN(cur)) return;
+            const delta = Math.round((cur - def) * 10) / 10;
+            const span = document.getElementById(inputEl.id + '_delta');
+            if (!span) return;
+            if (delta === 0) {
+                span.textContent = '';
+                span.className = 'delta-badge';
+            } else {
+                span.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+                span.className = `delta-badge ${delta > 0 ? 'pos' : 'neg'}`;
+            }
+        }
+
         // ── Apply-to-all logic ───────────────────────────────────
         // paramKey = 'pan_offset' (flat) or 'swing_pan_3' (effect_level)
         let _aaParamKey = null, _aaVal = null, _aaSourceId = null;
 
         function onCalibChange(input, paramKey, groupKey) {
+            updateDelta(input);
             if (_aaSourceId && _aaSourceId !== input.id) {
                 const prev = document.getElementById(_aaSourceId);
                 if (prev) prev.classList.remove('changed');
@@ -1246,6 +1442,60 @@
             });
         }
 
+        function populateCalibFromLoadedData() {
+            const meta = bowlingController?.jsonData?.generation_metadata;
+            if (!meta) return;
+
+            // Fill calibration table from the speed_groups block in the JSON
+            const sg = meta.speed_groups;
+            if (sg) {
+                SPEED_GROUPS.forEach(g => {
+                    const group = sg[g.key];
+                    if (!group) return;
+                    ['pan_offset', 'tilt_offset', 'lr_tilt_offset'].forEach(param => {
+                        const el = document.getElementById(`g_${g.key}_${param}`);
+                        if (el && group[param] !== undefined) el.value = group[param];
+                    });
+                    ['swing_pan', 'swing_tilt', 'spin_lr_tilt', 'spin_tilt', 'spin_pan'].forEach(effect => {
+                        const map = group[effect];
+                        if (!map) return;
+                        for (let lv = 1; lv <= 5; lv++) {
+                            const el = document.getElementById(`g_${g.key}_${effect}_${lv}`);
+                            const val = map[lv] ?? map[String(lv)];
+                            if (el && val !== undefined) el.value = val;
+                        }
+                    });
+                });
+            }
+
+            // Fill RPM grid: at swing=0, spin=0, centre → L_RPM equals the base RPM for that speed
+            const data = bowlingController?.jsonData?.data;
+            if (data) {
+                [60, 70, 80, 90, 100, 110, 120, 130, 140, 150].forEach(spd => {
+                    const el = document.getElementById(`rpm_${spd}`);
+                    if (!el) return;
+                    const rpm = data[`${spd}_kmph`]
+                        ?.swing_levels?.swing_level_0
+                        ?.spin_levels?.spin_level_0
+                        ?.positions?.['centre - 0']?.L_RPM;
+                    if (rpm !== undefined) el.value = rpm;
+                });
+            }
+
+            // Show timestamp so dev knows which generation is loaded
+            const ts = meta.generated_timestamp ?? '';
+            const statusEl = document.getElementById('genStatus');
+            if (statusEl && ts) {
+                statusEl.className = 'gen-status ok';
+                statusEl.textContent = `✓ Loaded — JSON generated: ${ts}`;
+            }
+
+            // Refresh all delta badges now that inputs have real values
+            document.querySelectorAll('#calibTableContainer input[type=number]').forEach(updateDelta);
+
+            calibPopulatedFromData = true;
+        }
+
         function readCalibValues() {
             const speed_group_tuning = {};
             SPEED_GROUPS.forEach(g => {
@@ -1273,14 +1523,17 @@
         }
 
         async function generateJSON() {
-            const btn = document.getElementById('generateBtn');
+            const btn    = document.getElementById('generateBtn');
             const status = document.getElementById('genStatus');
+            const centre = document.getElementById('centreSelect').value;
+            const lane   = document.getElementById('laneSelect').value;
+
             btn.disabled = true;
             status.className = 'gen-status running';
-            status.textContent = 'Generating... this takes a few seconds.';
+            status.textContent = `Generating ${centre} Lane ${lane}… this takes a few seconds.`;
 
             try {
-                const payload = readCalibValues();
+                const payload = { ...readCalibValues(), centre, lane: parseInt(lane) };
                 const res = await fetch('/generate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1289,11 +1542,11 @@
                 const data = await res.json();
                 if (data.status === 'ok') {
                     status.className = 'gen-status ok';
-                    status.textContent = `✅ Generated successfully — ${data.size_mb} MB. Reloading controller...`;
-                    // Reinitialise the controller so it picks up the new data
+                    status.textContent = `✅ ${data.centre} Lane ${data.lane} generated (${data.size_mb} MB) → copied to bowling_data.json & pitch-mapping.json`;
+                    // Reload from the freshly generated lane JSON (no full page refresh)
                     setTimeout(() => {
-                        initializeController();
-                        setTimeout(getConfig, 400);
+                        calibPopulatedFromData = false;
+                        loadLaneJson();
                     }, 300);
                 } else {
                     status.className = 'gen-status err';

@@ -17,7 +17,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
       Tilt       = measured centre tilt + length offset + swing_tilt(level) + spin_tilt(level) + group tilt_offset
       Left Tilt  = speed base + group lr_tilt_offset + spin * group spin_lr_tilt_per_level
       Right Tilt = speed base + group lr_tilt_offset - spin * group spin_lr_tilt_per_level
-      L/R RPM    = speed RPM +/- swing * SWING_RPM_PER_LEVEL, plus SPIN_RPM_BOOST on both wheels
+      L/R RPM    = speed RPM +/- swing * SWING_RPM_PER_LEVEL (spin has no RPM effect)
     Everything is clamped to SAFETY_RANGES.
 
     13 calibration params per speed group (all default to dev-machine values):
@@ -61,9 +61,6 @@ def generate_minimal_bowling_dataset_with_rpm_map(
 
     # Spin ON. With spin off (False) every spin level produces the spin-0 settings and L/R tilt never moves.
     SPIN_ENABLED = True
-
-    # Spin -> RPM: added to BOTH wheels, by |spin level| (flat per band: levels 1-2 +10, levels 3-5 +20)
-    SPIN_RPM_BOOST = {0: 0, 1: 10, 2: 10, 3: 20, 4: 20, 5: 20}
 
     # Swing: each level moves one wheel up and the other down by this many RPM
     SWING_RPM_PER_LEVEL = 20
@@ -276,12 +273,11 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         final_left_tilt  = c['Left_Tilt']  + gp['lr_tilt_offset'] + p_sign * spin_lr
         final_right_tilt = c['Right_Tilt'] + gp['lr_tilt_offset'] - p_sign * spin_lr
 
-        # RPM: swing splits the wheels (positive swing: Left up, Right down), average stays at base;
-        # spin adds the same boost to both wheels
+        # RPM: swing splits the wheels (positive swing: Left up, Right down), average stays at base.
+        # Spin has no RPM effect — only L/R tilt changes with spin.
         swing_rpm = swing_level * SWING_RPM_PER_LEVEL
-        spin_rpm_boost = SPIN_RPM_BOOST[abs(spin_level)]
-        left_rpm = base_rpm + swing_rpm + spin_rpm_boost
-        right_rpm = base_rpm - swing_rpm + spin_rpm_boost
+        left_rpm = base_rpm + swing_rpm
+        right_rpm = base_rpm - swing_rpm
 
         # clamps
         final_pan = clamp(final_pan, 'pan')
@@ -350,7 +346,6 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'total_combinations': total_combinations,
             'safety_ranges': SAFETY_RANGES,
             'spin_enabled': SPIN_ENABLED,
-            'spin_rpm_boost': SPIN_RPM_BOOST,
             'swing_rpm_per_level': SWING_RPM_PER_LEVEL,
             'speed_groups': speed_groups_serializable,
         },
@@ -382,9 +377,9 @@ if __name__ == "__main__":
         80: 340.0,
         90: 360.0,
         100: 380.0,
-        110: 400.0,
-        120: 430.0,
-        130: 465.0,
+        110: 380.0,
+        120: 395.0,
+        130: 430.0,
         140: 500.0,
         150: 530.0,
     }
@@ -405,7 +400,7 @@ if __name__ == "__main__":
     result = generate_minimal_bowling_dataset_with_rpm_map(
         speed_rpm_map=machine_rpm_map,
         speed_group_tuning=custom_speed_group_tuning,
-        output_filename="pitch-mapping.json"
+        output_filename="lane1.json"
     )
 
     # Verification test

@@ -7,6 +7,7 @@ Usage:
     python3 server.py
     Then open http://localhost:8080 in a browser.
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -14,42 +15,120 @@ import sys
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(BASE_DIR, 'Configs', 'BLR'))
-from lane1main import generate_minimal_bowling_dataset_with_rpm_map
+
+VALID_CENTRES = {'BLR', 'HOU', 'NYC'}
+VALID_LANES = {
+    'BLR': {1, 2},
+    'HOU': {1, 2, 3, 4, 5, 6, 7},
+    'NYC': {1, 2, 3, 4, 5},
+}
+
+DEFAULT_JSON = os.path.join(BASE_DIR, 'Configs', 'default.json')
+
+
+def load_lane_module(centre, lane):
+    """Load laneNmain.py from Configs/{centre}/ without polluting sys.modules."""
+    path = os.path.join(BASE_DIR, 'Configs', centre, f'lane{lane}main.py')
+    spec = importlib.util.spec_from_file_location(f'_{centre}_lane{lane}main', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/default-config':
+            try:
+                if not os.path.exists(DEFAULT_JSON):
+                    self._json(404, {'status': 'not found'})
+                    return
+                with open(DEFAULT_JSON, 'r', encoding='utf-8') as f:
+                    full = json.load(f)
+                meta = full.get('generation_metadata', {})
+                self._json(200, {'status': 'ok', 'generation_metadata': meta})
+            except Exception as exc:
+                self._json(500, {'status': 'error', 'message': str(exc)})
+        else:
+            super().do_GET()
+
     def do_POST(self):
         if self.path == '/generate':
             try:
                 length = int(self.headers['Content-Length'])
                 body = json.loads(self.rfile.read(length))
 
-                # rpm_map keys come in as strings from JSON; convert to int:float
-                rpm_map = {int(k): float(v) for k, v in body.get('rpm_map', {}).items()}
+                centre = body.get('centre', 'BLR')
+                lane   = int(body.get('lane', 1))
+
+                if centre not in VALID_CENTRES:
+                    self._json(400, {'status': 'error', 'message': f'Unknown centre: {centre}'})
+                    return
+                if lane not in VALID_LANES.get(centre, set()):
+                    self._json(400, {'status': 'error', 'message': f'Unknown lane {lane} for {centre}'})
+                    return
+
+                rpm_map            = {int(k): float(v) for k, v in body.get('rpm_map', {}).items()}
                 speed_group_tuning = body.get('speed_group_tuning', {})
 
-                out_root   = os.path.join(BASE_DIR, 'bowling_data.json')
-                out_config = os.path.join(BASE_DIR, 'Configs', 'BLR', 'pitch-mapping.json')
+                mod         = load_lane_module(centre, lane)
+                generate_fn = mod.generate_minimal_bowling_dataset_with_rpm_map
 
-                generate_minimal_bowling_dataset_with_rpm_map(
+                out_lane         = os.path.join(BASE_DIR, 'Configs', centre, f'lane{lane}.json')
+                out_root         = os.path.join(BASE_DIR, 'bowling_data.json')
+                out_pitch_map    = os.path.join(BASE_DIR, 'Configs', centre, 'pitch-mapping.json')
+
+                # 1. Generate into Configs/{centre}/lane{n}.json
+                generate_fn(
                     speed_rpm_map=rpm_map,
                     speed_group_tuning=speed_group_tuning,
-                    output_filename=out_root,
+                    output_filename=out_lane,
                 )
-                shutil.copy2(out_root, out_config)
+                # 2. Copy to root bowling_data.json
+                shutil.copy2(out_lane, out_root)
+                # 3. Copy to Configs/{centre}/pitch-mapping.json
+                shutil.copy2(out_lane, out_pitch_map)
 
-                size_mb = os.path.getsize(out_root) / (1024 * 1024)
-                self._json(200, {'status': 'ok', 'size_mb': round(size_mb, 2)})
+                size_mb = os.path.getsize(out_lane) / (1024 * 1024)
+                self._json(200, {
+                    'status': 'ok',
+                    'size_mb': round(size_mb, 2),
+                    'centre': centre,
+                    'lane': lane,
+                })
 
             except Exception as exc:
                 self._json(500, {'status': 'error', 'message': str(exc)})
+
+        elif self.path == '/set-default':
+            try:
+                length = int(self.headers['Content-Length'])
+                body   = json.loads(self.rfile.read(length))
+                centre = body.get('centre', 'BLR')
+                lane   = int(body.get('lane', 1))
+
+                if centre not in VALID_CENTRES:
+                    self._json(400, {'status': 'error', 'message': f'Unknown centre: {centre}'})
+                    return
+                if lane not in VALID_LANES.get(centre, set()):
+                    self._json(400, {'status': 'error', 'message': f'Unknown lane {lane} for {centre}'})
+                    return
+
+                src = os.path.join(BASE_DIR, 'Configs', centre, f'lane{lane}.json')
+                if not os.path.exists(src):
+                    self._json(404, {'status': 'error', 'message': f'No JSON for {centre} Lane {lane} — generate it first.'})
+                    return
+
+                shutil.copy2(src, DEFAULT_JSON)
+                self._json(200, {'status': 'ok', 'centre': centre, 'lane': lane})
+
+            except Exception as exc:
+                self._json(500, {'status': 'error', 'message': str(exc)})
+
         else:
             self._json(404, {'status': 'not found'})
 
     def end_headers(self):
-        # Prevent browser from caching bowling_data.json so a regenerate is always picked up
-        if self.path and 'bowling_data.json' in self.path:
+        if self.path and ('bowling_data.json' in self.path or '.json' in self.path):
             self.send_header('Cache-Control', 'no-store')
         super().end_headers()
 
