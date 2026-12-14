@@ -568,33 +568,24 @@
             color: #3730a3;
         }
 
-        .tip-icon::after {
-            content: attr(data-tip);
-            position: absolute;
-            bottom: calc(100% + 8px);
-            left: 50%;
-            transform: translateX(-50%);
+        /* Tooltip is now JS-driven (position:fixed) so it escapes any overflow container */
+        #tipPopup {
+            position: fixed;
+            display: none;
             background: #1e1b4b;
             color: #dde4ff;
             padding: 8px 12px;
             border-radius: 7px;
             font-size: 11.5px;
             font-weight: 400;
-            white-space: normal;
-            width: 230px;
+            max-width: 260px;
             text-align: left;
-            display: none;
-            z-index: 10000;
+            z-index: 100000;
             pointer-events: none;
-            line-height: 1.5;
+            line-height: 1.55;
             box-shadow: 0 4px 16px rgba(30,27,75,0.45);
+            white-space: normal;
         }
-
-        .tip-icon:hover::after { display: block; }
-
-        /* keep table cells from clipping tooltips */
-        .calib-table th,
-        .calib-table td { overflow: visible; }
 
         /* ── Lane selector ── */
         .lane-selector {
@@ -760,7 +751,7 @@
                 <div style="margin-top: 20px;">
                     <div style="font-weight: 600; color: #3730a3; margin-bottom: 4px; font-size: 14px;">
                         RPM Map (straight ball, centre)
-                        <i class="tip-icon on-light" data-tip="Base RPM at each speed for a straight ball bowled to centre. Used as the starting point before swing RPM boost (+20 per level) and spin RPM boost (up to +20 per level) are added.">i</i>
+                        <i class="tip-icon on-light" data-tip="Base RPM for a straight ball at each speed (measured at centre, swing 0, spin 0). Both wheels spin at this value. Example: 110 kph → 380 RPM. Swing then splits the two wheels apart (~20–30 RPM per level); spin adds up to ~100 RPM differential per level on top.">i</i>
                     </div>
                     <div class="rpm-grid" id="rpmGrid">
                         <!-- filled by JS -->
@@ -784,6 +775,8 @@
         <button class="aabar-apply" onclick="doApplyAll()">Apply to all groups</button>
         <button class="aabar-dismiss" onclick="hideApplyAll()">&#x2715;</button>
     </div>
+
+    <div id="tipPopup" role="tooltip"></div>
 
     <!-- External BowlingMachineController.js file -->
     <script src="BowlingMachineController.js"></script>
@@ -1105,13 +1098,46 @@
             resultDiv.style.display = 'block';
         }
 
+        // ── Tooltip system ───────────────────────────────────────
+        // Uses position:fixed so the popup escapes any overflow:auto scroll
+        // container (the CSS ::after approach was clipped by .calib-table-wrap).
+        function initTooltips() {
+            const popup = document.getElementById('tipPopup');
+            document.querySelectorAll('.tip-icon[data-tip]').forEach(icon => {
+                icon.addEventListener('mouseenter', function () {
+                    popup.textContent = this.dataset.tip;
+                    popup.style.display = 'block';
+
+                    const rect = this.getBoundingClientRect();
+                    const pw = popup.offsetWidth;
+                    const ph = popup.offsetHeight;
+
+                    // Prefer above the icon; flip below if not enough room
+                    let top = rect.top - ph - 8;
+                    if (top < 8) top = rect.bottom + 8;
+
+                    // Centre horizontally on icon, clamped to viewport
+                    let left = rect.left + rect.width / 2 - pw / 2;
+                    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+
+                    popup.style.top  = top  + 'px';
+                    popup.style.left = left + 'px';
+                });
+                icon.addEventListener('mouseleave', function () {
+                    popup.style.display = 'none';
+                });
+            });
+        }
+
         // Auto-update configuration when inputs change
         document.addEventListener('DOMContentLoaded', function() {
             onCentreChange();   // populate lane dropdown for default centre (BLR)
             buildCalibTable();  // must run before loadDefaultJson so inputs exist
             buildRpmGrid();
+            initTooltips();     // must run after buildCalibTable so all tip-icon elements exist
             loadDefaultJson();  // update data-default attrs from Configs/default.json (baseline for delta badges)
             initializeController();
+            loadSpeedTweaksFromStorage();  // restore saved speed corrections immediately so they show before JSON loads
             loadLaneJson();     // override default load with the selected lane JSON
             
             // Swing and spin are exclusive: picking a non-zero level for one resets the other to 0
@@ -1145,53 +1171,56 @@
             { key: 'G3_90_100',  label: 'G3',  speeds: '90, 100'},
             { key: 'G4_110_120', label: 'G4',  speeds: '110, 120'},
             { key: 'G5_130_140', label: 'G5',  speeds: '130, 140'},
-            { key: 'G6_150',     label: 'G6',  speeds: '150'    },
+            { key: 'G6_150_160', label: 'G6',  speeds: '150, 160'},
         ];
 
         // Flat alignment defaults + per-level defaults for each effect
         const ALIGN_DEFAULTS = { pan_offset: 0, tilt_offset: 0, lr_tilt_offset: 0 };
         const LEVEL_DEFAULTS = {
-            swing_pan:    { 1: 150, 2: 300, 3: 450, 4: 600, 5: 750 },
-            swing_tilt:   { 1: 25,  2: 25,  3: 25,  4: 25,  5: 25  },
-            spin_lr_tilt: { 1: 100, 2: 200, 3: 300, 4: 400, 5: 500 },
-            spin_tilt:    { 1: 0,   2: 0,   3: 0,   4: 0,   5: 0   },
-            spin_pan:     { 1: 0,   2: 0,   3: 0,   4: 0,   5: 0   },
+            swing_pan:         { 1: 150, 2: 300, 3: 450, 4: 600, 5: 750 },
+            swing_tilt:        { 1: 25,  2: 25,  3: 25,  4: 25,  5: 25  },
+            swing_speed_tweak: { 1: 0,   2: 0,   3: 0,   4: 0,   5: 0   },
+            spin_lr_tilt:      { 1: 100, 2: 200, 3: 300, 4: 400, 5: 500 },
+            spin_tilt:         { 1: 0,   2: 0,   3: 0,   4: 0,   5: 0   },
+            spin_pan:          { 1: 0,   2: 0,   3: 0,   4: 0,   5: 0   },
         };
 
         // Drives buildCalibTable — 3 sub-tables
         const TABLE_SECTIONS = [
             {
                 id: 'alignment', title: 'Alignment', type: 'flat',
-                titleTip: 'Global servo offsets applied to every delivery in this speed group. Use these to correct systematic positioning drift between groups.',
+                titleTip: 'Flat offsets added to every delivery in this speed group, after all swing/spin calculations. Use these to correct systematic drift — e.g. if G4 (110/120 kph) consistently lands 5 cm right of target, set pan offset to −10 to shift it back left.',
                 cols: [
                     { param: 'pan_offset',     label: 'pan offset',      desc: 'Centre Pan = 500 → 500 + offset',
-                      tip: 'Shifts the horizontal servo for all deliveries in this group. Positive = shift right (higher pan value), negative = shift left. Applied after all position and swing/spin calculations.' },
-                    { param: 'tilt_offset',    label: 'tilt offset',     desc: 'Tilt baseline varies by speed (50–750) → baseline + offset',
-                      tip: 'Shifts machine tilt for all deliveries. Positive = fuller/higher trajectory, negative = shorter. Applied after all position and swing/spin calculations.' },
-                    { param: 'lr_tilt_offset', label: 'L/R tilt offset', desc: 'L/R Tilt = 500 (600 at G1) → baseline + offset',
-                      tip: 'Shifts both left and right wheel tilt angles equally. Adjusts seam presentation and release angle uniformly across all deliveries.' },
+                      tip: 'Horizontal servo offset for every delivery in this group. Positive shifts right, negative shifts left. Example: +20 moves the release point ~1 cm right for all speeds in this group.' },
+                    { param: 'tilt_offset',    label: 'tilt offset',     desc: 'Tilt baseline varies by speed → baseline + offset',
+                      tip: 'Trajectory height offset for every delivery. Positive = fuller/higher, negative = shorter. Example: +50 raises the pitch length by roughly 20 cm for all speeds in this group.' },
+                    { param: 'lr_tilt_offset', label: 'L/R tilt offset', desc: 'L/R Tilt baseline (500) → baseline + offset',
+                      tip: 'Shifts both wheel tilt angles equally — changes seam presentation without altering spin. Example: −100 lowers both wheel tilts by 100 units, reducing the upward release angle.' },
                 ],
             },
             {
                 id: 'swing', title: 'Swing Effects', type: 'levels',
-                titleTip: 'Per-level effect magnitudes for swing deliveries. Direction is determined by swing level sign (+/-); the absolute level selects the magnitude here.',
+                titleTip: 'Per-level effect magnitudes for swing deliveries. The sign of the swing level sets direction (left/right); the absolute level (1–5) picks the magnitude from this row.',
                 subgroups: [
                     { label: 'Pan', effect: 'swing_pan',
-                      tip: 'Pan servo delta per swing level. Right swing (+) subtracts from pan; left swing (-) adds pan. L1 = least movement, L5 = most. E.g. L3=450 means 450 pan units shift at swing level 3.' },
+                      tip: 'How far the pan servo moves per swing level. Right swing (+) reduces pan; left swing (−) increases pan. Example: L3 = 450 → pan shifts 450 units at swing level ±3, curving the release line towards off or leg side.' },
                     { label: 'Machine Tilt', effect: 'swing_tilt',
-                      tip: 'Tilt boost added per swing level (unsigned, always added regardless of direction). Compensates for trajectory change that occurs with swing. E.g. L1=25 adds 25 tilt at swing level 1.' },
+                      tip: 'Extra tilt added at each swing level (always positive — no direction). Compensates for the trajectory drop that occurs when the pan shifts. Example: L2 = 25 → adds 25 tilt at swing level ±2 to keep the ball at the right height.' },
+                    { label: 'Speed Correction', effect: 'swing_speed_tweak',
+                      tip: 'RPM offset applied equally to both left and right wheels to fix the speed creep caused by the growing L/R RPM gap. Negative corrects speed-up, positive corrects slowdown. Example: L3 = −15 → both wheels drop 15 RPM at swing level ±3, bringing actual speed back to target.' },
                 ],
             },
             {
                 id: 'spin', title: 'Spin Effects', type: 'levels',
-                titleTip: 'Per-level effect magnitudes for spin deliveries. Direction is determined by spin level sign (+/-); the absolute level selects the magnitude here.',
+                titleTip: 'Per-level effect magnitudes for spin deliveries. The sign of the spin level sets direction (off/leg); the absolute level (1–5) picks the magnitude from this row.',
                 subgroups: [
                     { label: 'L/R Tilt', effect: 'spin_lr_tilt',
-                      tip: 'Wheel tilt differential per spin level. Right spin (+): left wheel tilts up by this value, right wheel tilts down by same amount. Creates sidespin/cut. L1 = least spin, L5 = most.' },
+                      tip: 'Differential tilt between the two wheels — this is what puts rotation on the ball. Right spin (+): left wheel tilts UP and right tilts DOWN by this amount. Example: L2 = 200 → at spin level 2, left tilt +200 and right tilt −200 (400 total gap), creating off-spin.' },
                     { label: 'Machine Tilt', effect: 'spin_tilt',
-                      tip: 'Tilt boost added per spin level (unsigned, always added regardless of direction). Adjusts trajectory height when spin is applied.' },
+                      tip: 'Extra machine tilt added at each spin level (always positive). Adjusts trajectory height to account for the extra wheel angle. Example: L3 = 15 → adds 15 tilt at spin level ±3.' },
                     { label: 'Pan', effect: 'spin_pan',
-                      tip: 'Pan offset per spin level. Right spin (+) adds pan, left spin (-) subtracts. Adjusts the release line to compensate for the spin trajectory.' },
+                      tip: 'Pan offset per spin level to shift the release line and compensate for the drift that spin introduces. Right spin (+) adds pan; left spin (−) subtracts. Example: L2 = 20 → at spin level ±2, pan shifts 20 units to keep the ball on the target line.' },
                 ],
             },
         ];
@@ -1364,6 +1393,7 @@
             try {
                 await bowlingController.loadFromUrl(url);
                 calibPopulatedFromData = false;
+                loadSpeedTweaksFromStorage();
                 st.className = 'lane-status ok';
                 st.textContent = `✓ ${centre} · Lane ${lane}`;
                 getConfig();
@@ -1396,6 +1426,51 @@
         // paramKey = 'pan_offset' (flat) or 'swing_pan_3' (effect_level)
         let _aaParamKey = null, _aaVal = null, _aaSourceId = null;
 
+        // Read all 5 speed-tweak levels for a group from the UI and push to the controller.
+        // Uses isNaN so both positive and negative values are handled correctly.
+        function syncSpeedTweakToController(groupKey) {
+            if (!bowlingController) return;
+            const tweak = {};
+            for (let lv = 1; lv <= 5; lv++) {
+                const el = document.getElementById(`g_${groupKey}_swing_speed_tweak_${lv}`);
+                const n = el ? parseFloat(el.value) : NaN;
+                tweak[lv] = isNaN(n) ? 0 : n;
+            }
+            bowlingController.setSpeedGroupSwingTweak(groupKey, tweak);
+        }
+
+        function saveSpeedTweaksToStorage() {
+            const data = {};
+            SPEED_GROUPS.forEach(g => {
+                const tweak = {};
+                for (let lv = 1; lv <= 5; lv++) {
+                    const el = document.getElementById(`g_${g.key}_swing_speed_tweak_${lv}`);
+                    const n = el ? parseFloat(el.value) : NaN;
+                    tweak[lv] = isNaN(n) ? 0 : n;
+                }
+                data[g.key] = tweak;
+            });
+            try { localStorage.setItem('bowler_speed_tweaks', JSON.stringify(data)); } catch(e) {}
+        }
+
+        function loadSpeedTweaksFromStorage() {
+            let data;
+            try { data = JSON.parse(localStorage.getItem('bowler_speed_tweaks')); } catch(e) {}
+            if (!data) return;
+            SPEED_GROUPS.forEach(g => {
+                const tweak = data[g.key];
+                if (!tweak) return;
+                for (let lv = 1; lv <= 5; lv++) {
+                    const el = document.getElementById(`g_${g.key}_swing_speed_tweak_${lv}`);
+                    if (!el) continue;
+                    const n = parseFloat(tweak[lv]);
+                    el.value = isNaN(n) ? 0 : n;
+                    updateDelta(el);
+                }
+                syncSpeedTweakToController(g.key);
+            });
+        }
+
         function onCalibChange(input, paramKey, groupKey) {
             updateDelta(input);
             if (_aaSourceId && _aaSourceId !== input.id) {
@@ -1411,14 +1486,30 @@
             document.getElementById('applyAllMsg').textContent =
                 `Set ${label} = ${input.value} for all groups?`;
             document.getElementById('applyAllBar').classList.add('visible');
+
+            // Auto-apply speed tweak immediately when any level is changed
+            if (paramKey.startsWith('swing_speed_tweak_')) {
+                syncSpeedTweakToController(groupKey);
+                saveSpeedTweaksToStorage();
+            }
         }
 
         function doApplyAll() {
             if (!_aaParamKey) return;
+            const isSpeedTweak = _aaParamKey.startsWith('swing_speed_tweak_');
+
+            // Pass 1: update every group's UI value
             SPEED_GROUPS.forEach(g => {
                 const el = document.getElementById(`g_${g.key}_${_aaParamKey}`);
-                if (el) { el.value = _aaVal; el.classList.remove('changed'); }
+                if (el) { el.value = _aaVal; el.classList.remove('changed'); updateDelta(el); }
             });
+
+            // Pass 2: after all UIs are set, sync every group to the controller
+            if (isSpeedTweak) {
+                SPEED_GROUPS.forEach(g => syncSpeedTweakToController(g.key));
+                saveSpeedTweaksToStorage();
+            }
+
             hideApplyAll();
         }
 
@@ -1492,6 +1583,10 @@
 
             // Refresh all delta badges now that inputs have real values
             document.querySelectorAll('#calibTableContainer input[type=number]').forEach(updateDelta);
+
+            // Restore user-set speed tweaks — these are runtime corrections that survive JSON loads.
+            // Runs after the JSON populates the UI so localStorage values take precedence over JSON zeros.
+            loadSpeedTweaksFromStorage();
 
             calibPopulatedFromData = true;
         }

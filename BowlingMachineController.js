@@ -37,27 +37,27 @@ class BowlingMachineController {
     this.speedGroups = [
       {
         name: 'G1_60_70', speeds: new Set([60, 70]),
-        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: -300, tiltSpinMultiplier: 1.15, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.4, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10 },
+        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: -300, tiltSpinMultiplier: 1.15, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.4, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, swingSpeedTweak: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
       },
       {
         name: 'G2_80', speeds: new Set([80]),
-        params: { swingPanBase: 25, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 0, tiltSpinMultiplier: 1.08, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10 },
+        params: { swingPanBase: 25, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 0, tiltSpinMultiplier: 1.08, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, swingSpeedTweak: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
       },
       {
         name: 'G3_90_100', speeds: new Set([90, 100]),
-        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 0, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 65 },
+        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 0, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 65, swingSpeedTweak: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
       },
       {
         name: 'G4_110_120', speeds: new Set([110, 120]),
-        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 70 },
+        params: { swingPanBase: 30, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 0, tiltSpinMultiplier: 1.0, lrTiltBias: 0, lrTiltOffsetMultiplier: 1.5, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 70, swingSpeedTweak: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
       },
       {
         name: 'G5_130_140', speeds: new Set([130, 140]),
-        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -160, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 80 },
+        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -160, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 80, swingSpeedTweak: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
       },
       {
         name: 'G6_150_160', speeds: new Set([150, 160]),
-        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 90 },
+        params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 90, swingSpeedTweak: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
       },
     ];
 
@@ -695,6 +695,7 @@ class BowlingMachineController {
       this.metrics.exactMatches++;
       const lRPM = Math.round(closestPosition.data.L_RPM);
       const rRPM = swingLevel === 0 ? lRPM : Math.round(closestPosition.data.R_RPM);
+      const speedTweak = swingLevel === 0 ? 0 : (this.getGroupParams(speed).swingSpeedTweak?.[Math.abs(swingLevel)] ?? 0);
       return {
         speed, swingLevel, spinLevel, coordinates: { x, y },
         machineSettings: {
@@ -706,13 +707,14 @@ class BowlingMachineController {
           leftTiltActual: this.clampLRTilt(Math.round(closestPosition.data.Left_Tilt)),
           rightTilt: this.clampLRTilt(Math.round(closestPosition.data.Right_Tilt)),
           rightTiltActual: this.clampLRTilt(Math.round(closestPosition.data.Right_Tilt)),
-          leftRPM: lRPM, rightRPM: rRPM,
+          leftRPM: Math.round(lRPM + speedTweak), rightRPM: Math.round(rRPM + speedTweak),
         },
         matchType: 'exact', referencePoint: closestPosition.name,
         accuracy: 100, confidence: 100, distance: minDistance,
       };
     }
     const interpolated = this.calculateInterpolationFromJson(speed, x, y, swingLevel, spinLevel);
+    const speedTweakInterp = swingLevel === 0 ? 0 : (this.getGroupParams(speed).swingSpeedTweak?.[Math.abs(swingLevel)] ?? 0);
     return {
       speed, swingLevel, spinLevel, coordinates: { x, y },
       machineSettings: {
@@ -720,7 +722,8 @@ class BowlingMachineController {
         tilt: interpolated.tilt, tiltActual: interpolated.tiltActual,
         leftTilt: interpolated.leftTilt, leftTiltActual: interpolated.leftTiltActual,
         rightTilt: interpolated.rightTilt, rightTiltActual: interpolated.rightTiltActual,
-        leftRPM: interpolated.leftRPM, rightRPM: interpolated.rightRPM,
+        leftRPM: Math.round(interpolated.leftRPM + speedTweakInterp),
+        rightRPM: Math.round(interpolated.rightRPM + speedTweakInterp),
       },
       matchType: 'interpolated',
       accuracy: Math.round(interpolated.accuracy),
@@ -748,7 +751,18 @@ class BowlingMachineController {
   importSpeedGroupsFromJson(metadata) {
     const sg = metadata?.speed_groups; if (!sg) return;
     const mk = { swingPanBase: 'swing_pan_base', swingPanThreshold: 'swing_pan_threshold', swingPanExtraPerLevel: 'swing_pan_extra_per_level', tiltBias: 'tilt_additive_bias', tiltSpinMultiplier: 'tilt_spin_multiplier', lrTiltBias: 'lr_tilt_additive_bias', lrTiltOffsetMultiplier: 'lr_tilt_offset_multiplier', enhancedTiltPerLevel: 'enhanced_tilt_per_level', spinPanEffectMultiplier: 'spin_pan_effect_multiplier' };
-    for (const g of this.speedGroups) { const src = sg[g.name]; if (!src) continue; const np = {}; for (const [jk, jv] of Object.entries(mk)) np[jk] = src[jv] ?? g.params[jk]; g.params = { ...g.params, ...np }; }
+    for (const g of this.speedGroups) {
+      const src = sg[g.name]; if (!src) continue;
+      const np = {}; for (const [jk, jv] of Object.entries(mk)) np[jk] = src[jv] ?? g.params[jk];
+      g.params = { ...g.params, ...np };
+    }
+  }
+
+  setSpeedGroupSwingTweak(groupName, tweaksByLevel) {
+    const g = this.speedGroups.find(sg => sg.name === groupName);
+    if (!g) return;
+    const st = {}; for (let lv = 1; lv <= 5; lv++) st[lv] = tweaksByLevel[lv] ?? 0;
+    g.params.swingSpeedTweak = st;
   }
 
   async loadJsonData() {

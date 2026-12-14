@@ -87,7 +87,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         'G3_90_100':  {'speeds': [90, 100], **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
         'G4_110_120': {'speeds': [110, 120],**{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
         'G5_130_140': {'speeds': [130, 140],**{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
-        'G6_150':     {'speeds': [150],     **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
+        'G6_150_160': {'speeds': [150],     **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
     }
 
     # Override with user-provided speed group tuning if supplied.
@@ -148,7 +148,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     #     "spin_tilt":    {"1": 0,   "2": 0,   "3": 0,   "4": 0,   "5": 0},
     #     "spin_pan":     {"1": 0,   "2": 0,   "3": 0,   "4": 0,   "5": 0}
     #   },
-    #   "G6_150": {
+    #   "G6_150_160": {
     #     "pan_offset":     0,
     #     "tilt_offset":    0,
     #     "lr_tilt_offset": 0,
