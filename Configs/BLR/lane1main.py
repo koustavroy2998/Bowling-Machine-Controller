@@ -75,11 +75,12 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     _LV = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
     _G = {
         'pan_offset': 0, 'tilt_offset': 0, 'lr_tilt_offset': 0,
-        'swing_pan':    {1: 150, 2: 300, 3: 450, 4: 600, 5: 750},
-        'swing_tilt':   {1: 25,  2: 25,  3: 25,  4: 25,  5: 25},
-        'spin_lr_tilt': {1: 100, 2: 200, 3: 300, 4: 400, 5: 500},
-        'spin_tilt':    {**_LV},
-        'spin_pan':     {**_LV},
+        'swing_pan':         {1: 150, 2: 300, 3: 450, 4: 600, 5: 750},
+        'swing_tilt':        {1: 25,  2: 25,  3: 25,  4: 25,  5: 25},
+        'swing_speed_tweak': {**_LV},
+        'spin_lr_tilt':      {1: 100, 2: 200, 3: 300, 4: 400, 5: 500},
+        'spin_tilt':         {**_LV},
+        'spin_pan':          {**_LV},
     }
     SPEED_GROUPS = {
         'G1_60_70':   {'speeds': [60, 70],  **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
@@ -278,6 +279,14 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         swing_rpm = swing_level * SWING_RPM_PER_LEVEL
         left_rpm = base_rpm + swing_rpm
         right_rpm = base_rpm - swing_rpm
+
+        # Speed correction: per-level RPM offset added equally to both wheels to compensate
+        # for the speed creep caused by the growing L/R RPM gap at higher swing levels.
+        if swing_level != 0:
+            st = gp.get('swing_speed_tweak', {})
+            speed_tweak = st.get(abs(swing_level), st.get(str(abs(swing_level)), 0))
+            left_rpm += speed_tweak
+            right_rpm += speed_tweak
 
         # clamps
         final_pan = clamp(final_pan, 'pan')

@@ -1426,18 +1426,9 @@
         // paramKey = 'pan_offset' (flat) or 'swing_pan_3' (effect_level)
         let _aaParamKey = null, _aaVal = null, _aaSourceId = null;
 
-        // Read all 5 speed-tweak levels for a group from the UI and push to the controller.
-        // Uses isNaN so both positive and negative values are handled correctly.
-        function syncSpeedTweakToController(groupKey) {
-            if (!bowlingController) return;
-            const tweak = {};
-            for (let lv = 1; lv <= 5; lv++) {
-                const el = document.getElementById(`g_${groupKey}_swing_speed_tweak_${lv}`);
-                const n = el ? parseFloat(el.value) : NaN;
-                tweak[lv] = isNaN(n) ? 0 : n;
-            }
-            bowlingController.setSpeedGroupSwingTweak(groupKey, tweak);
-        }
+        // Speed correction is a generation-time parameter sent to Python when generating JSON.
+        // localStorage keeps the values visible across page reloads so the user knows what
+        // will be used on the next Generate click.
 
         function saveSpeedTweaksToStorage() {
             const data = {};
@@ -1467,7 +1458,6 @@
                     el.value = isNaN(n) ? 0 : n;
                     updateDelta(el);
                 }
-                syncSpeedTweakToController(g.key);
             });
         }
 
@@ -1487,9 +1477,7 @@
                 `Set ${label} = ${input.value} for all groups?`;
             document.getElementById('applyAllBar').classList.add('visible');
 
-            // Auto-apply speed tweak immediately when any level is changed
             if (paramKey.startsWith('swing_speed_tweak_')) {
-                syncSpeedTweakToController(groupKey);
                 saveSpeedTweaksToStorage();
             }
         }
@@ -1498,17 +1486,12 @@
             if (!_aaParamKey) return;
             const isSpeedTweak = _aaParamKey.startsWith('swing_speed_tweak_');
 
-            // Pass 1: update every group's UI value
             SPEED_GROUPS.forEach(g => {
                 const el = document.getElementById(`g_${g.key}_${_aaParamKey}`);
                 if (el) { el.value = _aaVal; el.classList.remove('changed'); updateDelta(el); }
             });
 
-            // Pass 2: after all UIs are set, sync every group to the controller
-            if (isSpeedTweak) {
-                SPEED_GROUPS.forEach(g => syncSpeedTweakToController(g.key));
-                saveSpeedTweaksToStorage();
-            }
+            if (isSpeedTweak) saveSpeedTweaksToStorage();
 
             hideApplyAll();
         }

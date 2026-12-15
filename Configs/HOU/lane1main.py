@@ -109,7 +109,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': -200,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G2_80': {
             'speeds': [80],
@@ -121,7 +122,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G3_90_100': {
             'speeds': [90, 100],
@@ -133,7 +135,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G4_110_120': {
             'speeds': [110, 120],
@@ -145,7 +148,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G5_130_140': {
             'speeds': [130, 140],
@@ -157,7 +161,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G6_150_160': {
             'speeds': [150, 160],
@@ -169,16 +174,25 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
     }
 
-    # Override with user-provided speed group tuning if supplied
+    # Override with user-provided speed group tuning if supplied.
+    # Level-map keys may arrive as strings from JSON — convert to int automatically.
     if speed_group_tuning:
         for group_name, user_params in speed_group_tuning.items():
-            if group_name in SPEED_GROUPS:
-                SPEED_GROUPS[group_name].update(user_params)
-                print(f"✓ Overriding {group_name} with user params: {user_params}")
+            if group_name not in SPEED_GROUPS:
+                continue
+            converted = {}
+            for k, v in user_params.items():
+                if isinstance(v, dict):
+                    converted[k] = {int(lv): val for lv, val in v.items()}
+                else:
+                    converted[k] = v
+            SPEED_GROUPS[group_name].update(converted)
+            print(f"✓ Overriding {group_name} with user params: {converted}")
 
     def clamp(v, key):
         r = SAFETY_RANGES[key]
@@ -198,7 +212,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.0,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         }
 
     def calculate_machine_values(speed, swing_level, spin_level, position):
@@ -263,6 +278,13 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         # Apply LR tilt additive bias equally to both
         final_left_tilt += gp.get('lr_tilt_additive_bias', 0)
         final_right_tilt += gp.get('lr_tilt_additive_bias', 0)
+
+        # Speed correction: per-level RPM offset added equally to both wheels.
+        if swing_level != 0:
+            st = gp.get('swing_speed_tweak', {})
+            speed_tweak = st.get(abs(swing_level), st.get(str(abs(swing_level)), 0))
+            left_rpm += speed_tweak
+            right_rpm += speed_tweak
 
         # clamps
         final_pan = clamp(final_pan, 'pan')
@@ -395,7 +417,8 @@ if __name__ == "__main__":
             'lr_tilt_additive_bias': -200,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G2_80': {
             'speeds': [80],
@@ -407,7 +430,8 @@ if __name__ == "__main__":
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G3_90_100': {
             'speeds': [90, 100],
@@ -419,7 +443,8 @@ if __name__ == "__main__":
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G4_110_120': {
             'speeds': [110, 120],
@@ -431,7 +456,8 @@ if __name__ == "__main__":
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G5_130_140': {
             'speeds': [130, 140],
@@ -443,7 +469,8 @@ if __name__ == "__main__":
             'lr_tilt_additive_bias': -220, #-220
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
         'G6_150_160': {
             'speeds': [150, 160],
@@ -455,7 +482,8 @@ if __name__ == "__main__":
             'lr_tilt_additive_bias': 0,
             'lr_tilt_offset_multiplier': 1.5,
             'enhanced_tilt_per_level': 200,
-            'spin_pan_effect_multiplier': 10
+            'spin_pan_effect_multiplier': 10,
+            'swing_speed_tweak': {1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
         },
     }
 
