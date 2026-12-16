@@ -56,7 +56,7 @@ class BowlingMachineController {
         params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -160, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 80 },
       },
       {
-        name: 'G6_150_160', speeds: new Set([150, 160]),
+        name: 'G6_150', speeds: new Set([150]),
         params: { swingPanBase: 15, swingPanThreshold: 3, swingPanExtraPerLevel: 5, tiltBias: 50, tiltSpinMultiplier: 1.0, lrTiltBias: -200, lrTiltOffsetMultiplier: 1.0, enhancedTiltPerLevel: 200, spinPanEffectMultiplier: 10, midRangeTiltCorrection: 90 },
       },
     ];
@@ -850,7 +850,7 @@ class BowlingMachineController {
   applyRealisticSpeedRpmPattern(baseRPM, speed, speedProfile, tX, tY) {
     const LIMITS = { min: 150, max: 560 }; const ref = this.speedRpmProfile.referenceSpeed;
     if (speed <= ref) { return Math.round(Math.max(LIMITS.min, Math.min(LIMITS.max, baseRPM))); }
-    const boosts = { 120: 15, 130: 35, 140: 55, 150: 75, 160: 95 }; const dev = speed - ref; let boost = boosts[speed];
+    const boosts = { 120: 15, 130: 35, 140: 55, 150: 75 }; const dev = speed - ref; let boost = boosts[speed];
     if (!boost) { const f = (speed - ref) / 10; boost = Math.pow(f, 1.4) * 20; }
     const df = Math.abs(dev) / 25; const pm = 1 + Math.pow(df, 1.5) * speedProfile.patternMultiplier;
     let pv = 1; if (tX < 75 || tX > 225) pv = 1.3; if (tY < 20 || tY > 60) pv *= 1.2;

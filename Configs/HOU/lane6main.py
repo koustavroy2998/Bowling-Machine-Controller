@@ -15,7 +15,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     FIXES (v5.5):
     1) Symmetric pan deltas across X (±200) so left/right magnitudes match
     2) Speed-grouped tuning with common knobs per group:
-       G1: 60–70, G2: 80, G3: 90–100, G4: 110–120, G5: 130–140, G6: 150–160
+       G1: 60–70, G2: 80, G3: 90–100, G4: 110–120, G5: 130–140, G6: 150
     3) New lr_tilt_additive_bias: single bias applied equally to Left/Right Tilt
     4) RPM logic unchanged and symmetry preserved
     5) lr_tilt_offset_multiplier: scales position-based tilt offsets from center
@@ -33,7 +33,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         print(f"   Speed Group Tuning Provided: {len(speed_group_tuning)} groups")
     print("=" * 60)
 
-    speeds = [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
+    speeds = [60, 70, 80, 90, 100, 110, 120, 130, 140, 150]
     swing_levels = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
     spin_levels  = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
     positions = [
@@ -70,7 +70,6 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         130: {'Pan': 2900.0, 'Tilt': 3120.0, 'Left_Tilt': 1100.0, 'Right_Tilt': 1100.0},
         140: {'Pan': 2900.0, 'Tilt': 3120.0, 'Left_Tilt': 1100.0, 'Right_Tilt': 1100.0},
         150: {'Pan': 2900.0, 'Tilt': 3120.0, 'Left_Tilt': 1100.0, 'Right_Tilt': 1100.0},
-        160: {'Pan': 2900.0, 'Tilt': 3200.0, 'Left_Tilt': 1100.0, 'Right_Tilt': 1100.0},
     }
 
     # Symmetric pan deltas (±200) so left/right magnitudes match
@@ -159,8 +158,8 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'enhanced_tilt_per_level': 200,
             'spin_pan_effect_multiplier': 10
         },
-        'G6_150_160': {
-            'speeds': [150, 160],
+        'G6_150': {
+            'speeds': [150],
             'swing_pan_base': 30,
             'swing_pan_threshold': 3,
             'swing_pan_extra_per_level': 5,
@@ -380,7 +379,6 @@ if __name__ == "__main__":
         130: 480.0, 
         140: 530.0, 
         150: 560.0, 
-        160: 560.0
     }
 
     # Example: Override speed group tuning
@@ -445,8 +443,8 @@ if __name__ == "__main__":
             'enhanced_tilt_per_level': 200,
             'spin_pan_effect_multiplier': 10
         },
-        'G6_150_160': {
-            'speeds': [150, 160],
+        'G6_150': {
+            'speeds': [150],
             'swing_pan_base': 30,
             'swing_pan_threshold': 3,
             'swing_pan_extra_per_level': 5,

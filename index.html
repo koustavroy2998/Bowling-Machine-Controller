@@ -1171,11 +1171,11 @@
             { key: 'G3_90_100',  label: 'G3',  speeds: '90, 100'},
             { key: 'G4_110_120', label: 'G4',  speeds: '110, 120'},
             { key: 'G5_130_140', label: 'G5',  speeds: '130, 140'},
-            { key: 'G6_150_160', label: 'G6',  speeds: '150, 160'},
+            { key: 'G6_150', label: 'G6',  speeds: '150'},
         ];
 
         // Flat alignment defaults + per-level defaults for each effect
-        const ALIGN_DEFAULTS = { pan_offset: 0, tilt_offset: 0, lr_tilt_offset: 0 };
+        const ALIGN_DEFAULTS = { pan_offset: 0, tilt_offset: 0, lr_tilt_offset: 0, short_pitch_tilt_extra: 0 };
         const LEVEL_DEFAULTS = {
             swing_pan:         { 1: 150, 2: 300, 3: 450, 4: 600, 5: 750 },
             swing_tilt:        { 1: 25,  2: 25,  3: 25,  4: 25,  5: 25  },
@@ -1197,6 +1197,8 @@
                       tip: 'Trajectory height offset for every delivery. Positive = fuller/higher, negative = shorter. Example: +50 raises the pitch length by roughly 20 cm for all speeds in this group.' },
                     { param: 'lr_tilt_offset', label: 'L/R tilt offset', desc: 'L/R Tilt baseline (500) → baseline + offset',
                       tip: 'Shifts both wheel tilt angles equally — changes seam presentation without altering spin. Example: −100 lowers both wheel tilts by 100 units, reducing the upward release angle.' },
+                    { param: 'short_pitch_tilt_extra', label: 'Short pitch tilt', desc: 'Flat tilt added for Y > 45 (shorter deliveries)',
+                      tip: 'Flat tilt value added whenever Y > 45 (shorter pitched deliveries). No multiplication — the exact value you enter is added directly. Use this to correct the under-tilt pattern seen on short pitched deliveries.' },
                 ],
             },
             {
@@ -1316,7 +1318,7 @@
             SPEED_GROUPS.forEach(g => {
                 const group = sg[g.key];
                 if (!group) return;
-                ['pan_offset', 'tilt_offset', 'lr_tilt_offset'].forEach(param => {
+                Object.keys(ALIGN_DEFAULTS).forEach(param => {
                     const el = document.getElementById(`g_${g.key}_${param}`);
                     if (el && group[param] !== undefined) el.dataset.default = group[param];
                 });
@@ -1526,7 +1528,7 @@
                 SPEED_GROUPS.forEach(g => {
                     const group = sg[g.key];
                     if (!group) return;
-                    ['pan_offset', 'tilt_offset', 'lr_tilt_offset'].forEach(param => {
+                    Object.keys(ALIGN_DEFAULTS).forEach(param => {
                         const el = document.getElementById(`g_${g.key}_${param}`);
                         if (el && group[param] !== undefined) el.value = group[param];
                     });

@@ -13,7 +13,7 @@ const ctrl = new BowlingMachineController();
 ctrl.jsonData = jsonData;
 ctrl.isDataLoaded = true;
 
-const allSpeeds = [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160];
+const allSpeeds = [60, 70, 80, 90, 100, 110, 120, 130, 140, 150];
 const swing = 0;
 const spin = 0;
 

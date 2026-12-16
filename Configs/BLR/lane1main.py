@@ -74,7 +74,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     #   spin_pan:     pan shift per spin level (signed by direction)
     _LV = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
     _G = {
-        'pan_offset': 0, 'tilt_offset': 0, 'lr_tilt_offset': 0,
+        'pan_offset': 0, 'tilt_offset': 0, 'lr_tilt_offset': 0, 'short_pitch_tilt_extra': 0,
         'swing_pan':         {1: 150, 2: 300, 3: 450, 4: 600, 5: 750},
         'swing_tilt':        {1: 25,  2: 25,  3: 25,  4: 25,  5: 25},
         'swing_speed_tweak': {**_LV},
@@ -88,7 +88,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         'G3_90_100':  {'speeds': [90, 100], **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
         'G4_110_120': {'speeds': [110, 120],**{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
         'G5_130_140': {'speeds': [130, 140],**{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
-        'G6_150_160': {'speeds': [150],     **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
+        'G6_150': {'speeds': [150],     **{k: (dict(v) if isinstance(v, dict) else v) for k, v in _G.items()}},
     }
 
     # Override with user-provided speed group tuning if supplied.
@@ -149,7 +149,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     #     "spin_tilt":    {"1": 0,   "2": 0,   "3": 0,   "4": 0,   "5": 0},
     #     "spin_pan":     {"1": 0,   "2": 0,   "3": 0,   "4": 0,   "5": 0}
     #   },
-    #   "G6_150_160": {
+    #   "G6_150": {
     #     "pan_offset":     0,
     #     "tilt_offset":    0,
     #     "lr_tilt_offset": 0,
@@ -267,6 +267,10 @@ def generate_minimal_bowling_dataset_with_rpm_map(
                       + lv(gp['swing_tilt'], swing_level)
                       + lv(gp['spin_tilt'],  spin_level)
                       + gp['tilt_offset'])
+
+        # Short-pitch tilt correction: flat additive for Y > 45 (shorter deliveries).
+        if coords['y'] > 45:
+            final_tilt += gp.get('short_pitch_tilt_extra', 0)
 
         # L/R tilt: lr_tilt_offset shifts baseline; spin separates the wheels (signed).
         # Negative spin: Left down, Right up. Positive spin: Left up, Right down.
