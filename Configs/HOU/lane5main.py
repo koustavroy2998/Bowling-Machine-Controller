@@ -50,10 +50,10 @@ def generate_minimal_bowling_dataset_with_rpm_map(
 
     pos_coords = {
         'centre - 0': {'x': 150, 'y': 40},
-        'top- 1': {'x': 150, 'y': 5},
+        'top- 1': {'x': 150, 'y': 8},
         'left - 2': {'x': 0, 'y': 40},
         'right - 3': {'x': 300, 'y': 40},
-        'bottom - 4': {'x': 150, 'y': 80},
+        'bottom - 4': {'x': 150, 'y': 75},
         'top-mid-centre-5': {'x': 150, 'y': 25},
         'top-mid-left-6': {'x': 0, 'y': 25},
         'top-mid-right-7': {'x': 300, 'y': 25}

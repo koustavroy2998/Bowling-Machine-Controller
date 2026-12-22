@@ -232,7 +232,8 @@ class BowlingMachineController {
   //  getSessionConfig  ←  PRIMARY ENTRY POINT (signature unchanged)
   // ═══════════════════════════════════════════════════════════════════════════
   async getSessionConfig(ballConfig, sessionOptions = {}) {
-    const { speed, x, y, swingLevel, spinLevel } = ballConfig;
+    const { speed, x, swingLevel, spinLevel } = ballConfig;
+    const y = Math.max(8, Math.min(75, ballConfig.y));
     const isAllRandom = sessionOptions.isAllRandom ?? false;
     const isRandom = (sessionOptions.isRandom ?? false) || isAllRandom;
     const randomLevel = sessionOptions.randomLevel ?? 1;
@@ -328,7 +329,7 @@ class BowlingMachineController {
                      : 2 * xBounds.min - params.x)  // RHB offside-overshoot → reflect back
                  : params.x;
         params.x = Math.max(xBounds.min, Math.min(xBounds.max, rx));
-        params.y = Math.max(5, Math.min(80, params.y));
+        params.y = Math.max(8, Math.min(75, params.y));
         params.spin = Math.max(-5, Math.min(5, params.spin));
         params.swing = Math.max(-5, Math.min(5, params.swing));
 
@@ -657,8 +658,9 @@ class BowlingMachineController {
     if (!Number.isFinite(speed) || !Number.isFinite(x) || !Number.isFinite(y) ||
       !Number.isFinite(swingLevel) || !Number.isFinite(spinLevel))
       return { error: 'Invalid input parameters' };
-    if (x < 0 || x > 300 || y < 5 || y > 80)
-      return { error: 'Coordinates out of bounds (X: 0–300, Y: 5–80)' };
+    y = Math.max(8, Math.min(75, y));
+    if (x < 0 || x > 300)
+      return { error: 'Coordinates out of bounds (X: 0–300, Y: 8–75)' };
     if (swingLevel < -5 || swingLevel > 5 || spinLevel < -5 || spinLevel > 5)
       return { error: 'swingLevel and spinLevel must be -5 to +5' };
     try { await this.ensureDataLoaded(); } catch (e) { return { error: `Failed to load data: ${e.message}` }; }
@@ -671,7 +673,8 @@ class BowlingMachineController {
     if (!Number.isFinite(speed) || !Number.isFinite(x) || !Number.isFinite(y) ||
       !Number.isFinite(swingLevel) || !Number.isFinite(spinLevel))
       return { error: 'Invalid input parameters' };
-    if (x < 0 || x > 300 || y < 5 || y > 80) return { error: 'Coordinates out of bounds' };
+    y = Math.max(8, Math.min(75, y));
+    if (x < 0 || x > 300) return { error: 'Coordinates out of bounds' };
     if (swingLevel < -5 || swingLevel > 5 || spinLevel < -5 || spinLevel > 5) return { error: 'Levels out of bounds' };
     try { await this.ensureDataLoaded(); } catch (e) { return { error: `Failed to load data: ${e.message}` }; }
     if (!this.jsonData.data[`${speed}_kmph`]) {
@@ -810,8 +813,8 @@ class BowlingMachineController {
   calculateAccuracyScore(points, tX, tY) { const avg = points.reduce((s, p) => s + p.distance, 0) / points.length; const rt = this.getRegionTolerance(tY); return Math.min(100, Math.max(0, 100 - (avg / rt) * 15) + Math.min(10, points.length * 2)); }
   getRegionName(y) { if (y <= 15) return 'ULTRA_PRECISION_TOP_EDGE'; if (y <= 35) return 'HIGH_PRECISION_TOP'; if (y <= 60) return 'MEDIUM_PRECISION_MIDDLE'; return 'STANDARD_PRECISION_BOTTOM'; }
   // New machine: L/R tilt is constant (500) across length, so the anchor is flat
-  midTiltAnchor(y) { const pts = [{ y: 5, m: 500 }, { y: 25, m: 500 }, { y: 40, m: 500 }, { y: 80, m: 500 }]; if (y <= pts[0].y) return pts[0].m; if (y >= pts[pts.length - 1].y) return pts[pts.length - 1].m; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (y >= a.y && y <= b.y) return a.m + (y - a.y) / (b.y - a.y) * (b.m - a.m); } return 500; }
-  getMaxLRTiltForY(y, speed, swingLevel, spinLevel) { if (y <= 40) return null; const ld = this.jsonData.data[`${speed}_kmph`].swing_levels[`swing_level_${swingLevel}`].spin_levels[`spin_level_${spinLevel}`]; const c = ld.positions['centre - 0'], bm = ld.positions['bottom - 4']; const t = (y - 40) / 40; return { maxLeft: c.Left_Tilt + t * (bm.Left_Tilt - c.Left_Tilt), maxRight: c.Right_Tilt + t * (bm.Right_Tilt - c.Right_Tilt) }; }
+  midTiltAnchor(y) { const pts = [{ y: 8, m: 500 }, { y: 25, m: 500 }, { y: 40, m: 500 }, { y: 75, m: 500 }]; if (y <= pts[0].y) return pts[0].m; if (y >= pts[pts.length - 1].y) return pts[pts.length - 1].m; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (y >= a.y && y <= b.y) return a.m + (y - a.y) / (b.y - a.y) * (b.m - a.m); } return 500; }
+  getMaxLRTiltForY(y, speed, swingLevel, spinLevel) { if (y <= 40) return null; const ld = this.jsonData.data[`${speed}_kmph`].swing_levels[`swing_level_${swingLevel}`].spin_levels[`spin_level_${spinLevel}`]; const c = ld.positions['centre - 0'], bm = ld.positions['bottom - 4']; const t = Math.min(1, (y - 40) / 35); return { maxLeft: c.Left_Tilt + t * (bm.Left_Tilt - c.Left_Tilt), maxRight: c.Right_Tilt + t * (bm.Right_Tilt - c.Right_Tilt) }; }
   anisotropicDistance(ax, ay, bx, by) { const yAvg = (ay + by) / 2; const yScale = yAvg >= 60 ? 1.5 : yAvg >= 35 ? 1.2 : 1.0; return Math.hypot(ax - bx, (ay - by) * yScale); }
 
   calculateInterpolationFromJson(speed, tX, tY, swingLevel, spinLevel) {

@@ -680,7 +680,7 @@
                 
                 <div class="input-group">
                     <label for="y">Y Coordinate (5-80):</label>
-                    <input type="number" id="y" value="40" min="5" max="80" step="1">
+                    <input type="number" id="y" value="40" min="8" max="75" step="1">
                 </div>
             </div>
 
@@ -1053,7 +1053,7 @@
                 html += '</div>';
                 
                 html += `<div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
-                    <strong>Coordinate Range:</strong> X: 0-300, Y: 5-80<br>
+                    <strong>Coordinate Range:</strong> X: 0-300, Y: 8-75<br>
                     <strong>Speed Range:</strong> ${Math.min(...configs.speeds)} - ${Math.max(...configs.speeds)} km/h<br>
                     <strong>Level Range:</strong> -5 to +5 for both Swing and Spin<br>
                     <strong>Total Combinations:</strong> ${configs.totalCombinations.toLocaleString()} possible configurations

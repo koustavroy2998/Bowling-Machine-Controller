@@ -176,10 +176,10 @@ def generate_minimal_bowling_dataset_with_rpm_map(
 
     pos_coords = {
         'centre - 0': {'x': 150, 'y': 40},
-        'top- 1': {'x': 150, 'y': 5},
+        'top- 1': {'x': 150, 'y': 8},
         'left - 2': {'x': 0, 'y': 40},
         'right - 3': {'x': 300, 'y': 40},
-        'bottom - 4': {'x': 150, 'y': 80},
+        'bottom - 4': {'x': 150, 'y': 75},
         'top-mid-centre-5': {'x': 150, 'y': 25},
         'top-mid-left-6': {'x': 0, 'y': 25},
         'top-mid-right-7': {'x': 300, 'y': 25}
@@ -216,10 +216,10 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     # (11.72 tilt per Y unit fuller than good, 8.125 per Y unit shorter). Same offsets applied at every speed.
     tilt_delta = {
         'centre - 0': 0,
-        'top- 1': -410.2,          # Y5  (0.6 m) - extrapolated slightly past the 1 m measurement
+        'top- 1': -375.0,          # Y8  (1 m) - measured reference point
         'left - 2': 0,
         'right - 3': 0,
-        'bottom - 4': +325.0,      # Y80 (10 m)
+        'bottom - 4': +325.0,      # Y75 (9.4 m) - machine output same as old Y80
         'top-mid-centre-5': -175.8,  # Y25 (3.1 m)
         'top-mid-left-6': -175.8,
         'top-mid-right-7': -175.8
