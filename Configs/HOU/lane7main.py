@@ -2,10 +2,141 @@ import json
 import numpy as np
 from datetime import datetime
 
-
+# ── LANE_DEFAULTS_BEGIN ────────────────────────────────────────────────────
+_LANE_DEFAULTS = {
+    "rpm_map": {
+        "60": 269.0,
+        "70": 320.0,
+        "80": 340.0,
+        "90": 360.0,
+        "100": 380.0,
+        "110": 380.0,
+        "120": 395.0,
+        "130": 430.0,
+        "140": 500.0,
+        "150": 530.0
+    },
+    "speed_group_tuning": {
+        "G1_60_70": {
+            "swing_pan_base": 25,
+            "swing_pan_threshold": 3,
+            "swing_pan_extra_per_level": 5,
+            "tilt_additive_bias": 0,
+            "tilt_spin_multiplier": 1.0,
+            "lr_tilt_additive_bias": 0,
+            "lr_tilt_offset_multiplier": 1.0,
+            "enhanced_tilt_per_level": 200,
+            "spin_pan_effect_multiplier": 10,
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "short_pitch_tilt_extra": 0
+        },
+        "G2_80": {
+            "swing_pan_base": 25,
+            "swing_pan_threshold": 3,
+            "swing_pan_extra_per_level": 5,
+            "tilt_additive_bias": 0,
+            "tilt_spin_multiplier": 1.0,
+            "lr_tilt_additive_bias": 0,
+            "lr_tilt_offset_multiplier": 1.0,
+            "enhanced_tilt_per_level": 200,
+            "spin_pan_effect_multiplier": 10,
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "short_pitch_tilt_extra": 0
+        },
+        "G3_90_100": {
+            "swing_pan_base": 25,
+            "swing_pan_threshold": 3,
+            "swing_pan_extra_per_level": 5,
+            "tilt_additive_bias": 0,
+            "tilt_spin_multiplier": 1.0,
+            "lr_tilt_additive_bias": 0,
+            "lr_tilt_offset_multiplier": 1.0,
+            "enhanced_tilt_per_level": 200,
+            "spin_pan_effect_multiplier": 10,
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "short_pitch_tilt_extra": 0
+        },
+        "G4_110_120": {
+            "swing_pan_base": 25,
+            "swing_pan_threshold": 3,
+            "swing_pan_extra_per_level": 5,
+            "tilt_additive_bias": 0,
+            "tilt_spin_multiplier": 1.0,
+            "lr_tilt_additive_bias": 0,
+            "lr_tilt_offset_multiplier": 1.0,
+            "enhanced_tilt_per_level": 200,
+            "spin_pan_effect_multiplier": 10,
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "short_pitch_tilt_extra": 0
+        },
+        "G5_130_140": {
+            "swing_pan_base": 25,
+            "swing_pan_threshold": 3,
+            "swing_pan_extra_per_level": 5,
+            "tilt_additive_bias": 0,
+            "tilt_spin_multiplier": 1.0,
+            "lr_tilt_additive_bias": 0,
+            "lr_tilt_offset_multiplier": 1.0,
+            "enhanced_tilt_per_level": 200,
+            "spin_pan_effect_multiplier": 10,
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "short_pitch_tilt_extra": 0
+        },
+        "G6_150": {
+            "swing_pan_base": 25,
+            "swing_pan_threshold": 3,
+            "swing_pan_extra_per_level": 5,
+            "tilt_additive_bias": 0,
+            "tilt_spin_multiplier": 1.0,
+            "lr_tilt_additive_bias": 0,
+            "lr_tilt_offset_multiplier": 1.0,
+            "enhanced_tilt_per_level": 200,
+            "spin_pan_effect_multiplier": 10,
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "short_pitch_tilt_extra": 0
+        }
+    }
+}
+# ── LANE_DEFAULTS_END ──────────────────────────────────────────────────────
 
 def generate_minimal_bowling_dataset_with_rpm_map(
-    speed_rpm_map,
+    speed_rpm_map=None,
     speed_group_tuning=None,
     pan_offset=-48,
     tilt_offset=0,
@@ -22,6 +153,11 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     6) NEW: enhanced_tilt_per_level (spin effect on L/R tilt) configurable per speed group
     7) NEW: spin_pan_effect_multiplier (spin effect on pan) configurable per speed group
     """
+
+    if speed_rpm_map is None:
+        speed_rpm_map = {int(k): float(v) for k, v in _LANE_DEFAULTS['rpm_map'].items()}
+    if speed_group_tuning is None:
+        speed_group_tuning = _LANE_DEFAULTS['speed_group_tuning']
 
     print("🎯 GENERATING BOWLING DATASET (v5.5 + speed-group enhanced_tilt_per_level + spin_pan_effect_multiplier)")
     print("=" * 60)

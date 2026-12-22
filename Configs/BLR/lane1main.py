@@ -2,10 +2,315 @@ import json
 import numpy as np
 from datetime import datetime
 
-
+# ── LANE_DEFAULTS_BEGIN ────────────────────────────────────────────────────
+_LANE_DEFAULTS = {
+    "rpm_map": {
+        "60": 269.0,
+        "70": 320.0,
+        "80": 340.0,
+        "90": 350.0,
+        "100": 365.0,
+        "110": 385.0,
+        "120": 395.0,
+        "130": 430.0,
+        "140": 500.0,
+        "150": 530.0
+    },
+    "speed_group_tuning": {
+        "G1_60_70": {
+            "pan_offset": -20,
+            "tilt_offset": 50,
+            "lr_tilt_offset": 0,
+            "short_pitch_tilt_extra": 300,
+            "swing_pan": {
+                "1": 150,
+                "2": 300,
+                "3": 450,
+                "4": 600,
+                "5": 750
+            },
+            "swing_tilt": {
+                "1": 25,
+                "2": 25,
+                "3": 25,
+                "4": 25,
+                "5": 25
+            },
+            "swing_speed_tweak": {
+                "1": -5,
+                "2": -10,
+                "3": -15,
+                "4": -20,
+                "5": -20
+            },
+            "spin_lr_tilt": {
+                "1": 100,
+                "2": 200,
+                "3": 300,
+                "4": 400,
+                "5": 500
+            },
+            "spin_tilt": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_pan": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            }
+        },
+        "G2_80": {
+            "pan_offset": -20,
+            "tilt_offset": 50,
+            "lr_tilt_offset": 0,
+            "short_pitch_tilt_extra": 200,
+            "swing_pan": {
+                "1": 150,
+                "2": 300,
+                "3": 450,
+                "4": 600,
+                "5": 750
+            },
+            "swing_tilt": {
+                "1": 25,
+                "2": 25,
+                "3": 25,
+                "4": 25,
+                "5": 25
+            },
+            "swing_speed_tweak": {
+                "1": -5,
+                "2": -10,
+                "3": -15,
+                "4": -20,
+                "5": -20
+            },
+            "spin_lr_tilt": {
+                "1": 100,
+                "2": 200,
+                "3": 300,
+                "4": 400,
+                "5": 500
+            },
+            "spin_tilt": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_pan": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            }
+        },
+        "G3_90_100": {
+            "pan_offset": -20,
+            "tilt_offset": 50,
+            "lr_tilt_offset": 0,
+            "short_pitch_tilt_extra": 200,
+            "swing_pan": {
+                "1": 150,
+                "2": 300,
+                "3": 450,
+                "4": 600,
+                "5": 750
+            },
+            "swing_tilt": {
+                "1": 25,
+                "2": 25,
+                "3": 25,
+                "4": 25,
+                "5": 25
+            },
+            "swing_speed_tweak": {
+                "1": -5,
+                "2": -10,
+                "3": -15,
+                "4": -20,
+                "5": -20
+            },
+            "spin_lr_tilt": {
+                "1": 100,
+                "2": 200,
+                "3": 300,
+                "4": 400,
+                "5": 500
+            },
+            "spin_tilt": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_pan": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            }
+        },
+        "G4_110_120": {
+            "pan_offset": -20,
+            "tilt_offset": 80,
+            "lr_tilt_offset": 0,
+            "short_pitch_tilt_extra": 170,
+            "swing_pan": {
+                "1": 150,
+                "2": 300,
+                "3": 450,
+                "4": 600,
+                "5": 750
+            },
+            "swing_tilt": {
+                "1": 25,
+                "2": 25,
+                "3": 25,
+                "4": 25,
+                "5": 25
+            },
+            "swing_speed_tweak": {
+                "1": -5,
+                "2": -10,
+                "3": -15,
+                "4": -20,
+                "5": -20
+            },
+            "spin_lr_tilt": {
+                "1": 100,
+                "2": 200,
+                "3": 300,
+                "4": 400,
+                "5": 500
+            },
+            "spin_tilt": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_pan": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            }
+        },
+        "G5_130_140": {
+            "pan_offset": -20,
+            "tilt_offset": 50,
+            "lr_tilt_offset": 0,
+            "short_pitch_tilt_extra": 190,
+            "swing_pan": {
+                "1": 150,
+                "2": 300,
+                "3": 450,
+                "4": 600,
+                "5": 750
+            },
+            "swing_tilt": {
+                "1": 25,
+                "2": 25,
+                "3": 25,
+                "4": 25,
+                "5": 25
+            },
+            "swing_speed_tweak": {
+                "1": -5,
+                "2": -10,
+                "3": -15,
+                "4": -20,
+                "5": -20
+            },
+            "spin_lr_tilt": {
+                "1": 100,
+                "2": 200,
+                "3": 300,
+                "4": 400,
+                "5": 500
+            },
+            "spin_tilt": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_pan": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            }
+        },
+        "G6_150": {
+            "pan_offset": -20,
+            "tilt_offset": 50,
+            "lr_tilt_offset": 0,
+            "short_pitch_tilt_extra": 170,
+            "swing_pan": {
+                "1": 150,
+                "2": 300,
+                "3": 450,
+                "4": 600,
+                "5": 750
+            },
+            "swing_tilt": {
+                "1": 25,
+                "2": 25,
+                "3": 25,
+                "4": 25,
+                "5": 25
+            },
+            "swing_speed_tweak": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_lr_tilt": {
+                "1": 100,
+                "2": 200,
+                "3": 300,
+                "4": 400,
+                "5": 500
+            },
+            "spin_tilt": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            },
+            "spin_pan": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+            }
+        }
+    }
+}
+# ── LANE_DEFAULTS_END ──────────────────────────────────────────────────────
 
 def generate_minimal_bowling_dataset_with_rpm_map(
-    speed_rpm_map,
+    speed_rpm_map=None,
     speed_group_tuning=None,
     output_filename="bowling_data.json"
 ):
@@ -33,6 +338,11 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         spin_tilt_base/step    - machine tilt added per spin level (unsigned — same both directions)
         spin_pan_base/step     - pan shift per spin level (signed: +spin shifts pan right)
     """
+
+    if speed_rpm_map is None:
+        speed_rpm_map = {int(k): float(v) for k, v in _LANE_DEFAULTS['rpm_map'].items()}
+    if speed_group_tuning is None:
+        speed_group_tuning = _LANE_DEFAULTS['speed_group_tuning']
 
     print("🎯 GENERATING BOWLING DATASET (BLR lane 1, new machine)")
     print("=" * 60)

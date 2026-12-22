@@ -10,6 +10,7 @@ Usage:
 import importlib.util
 import json
 import os
+import re
 import shutil
 import sys
 from http.server import HTTPServer, SimpleHTTPRequestHandler
@@ -33,6 +34,29 @@ def load_lane_module(centre, lane):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def update_lane_defaults(centre, lane, rpm_map, speed_group_tuning):
+    """Write rpm_map and speed_group_tuning back into the lane Python file's _LANE_DEFAULTS block."""
+    path = os.path.join(BASE_DIR, 'Configs', centre, f'lane{lane}main.py')
+    with open(path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    if 'LANE_DEFAULTS_BEGIN' not in content:
+        return  # file not patched — skip silently
+    new_defaults = json.dumps({'rpm_map': rpm_map, 'speed_group_tuning': speed_group_tuning}, indent=4)
+    new_block = (
+        '# ── LANE_DEFAULTS_BEGIN ────────────────────────────────────────────────────\n'
+        f'_LANE_DEFAULTS = {new_defaults}\n'
+        '# ── LANE_DEFAULTS_END ──────────────────────────────────────────────────────'
+    )
+    content = re.sub(
+        r'# ── LANE_DEFAULTS_BEGIN ─+\n_LANE_DEFAULTS = \{.*?\}\n# ── LANE_DEFAULTS_END ─+',
+        new_block,
+        content,
+        flags=re.DOTALL,
+    )
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(content)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -87,6 +111,8 @@ class Handler(SimpleHTTPRequestHandler):
                 shutil.copy2(out_lane, out_root)
                 # 3. Copy to Configs/{centre}/pitch-mapping.json
                 shutil.copy2(out_lane, out_pitch_map)
+                # 4. Write calibration back into the Python source file
+                update_lane_defaults(centre, lane, rpm_map, speed_group_tuning)
 
                 size_mb = os.path.getsize(out_lane) / (1024 * 1024)
                 self._json(200, {
