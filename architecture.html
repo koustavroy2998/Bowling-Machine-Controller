@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bowling Machine Controller — Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #58a6ff;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 32px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── LEGEND ─────────────────────────────── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #8b949e;
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+
+  /* ── MAIN GRID ───────────────────────────── */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ── LAYER WRAPPER ───────────────────────── */
+  .layer {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .layer-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #30363d;
+  }
+
+  /* ── BOX STYLES ──────────────────────────── */
+  .box {
+    border-radius: 7px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .box:last-child { margin-bottom: 0; }
+  .box .box-title { font-weight: 700; font-size: 12px; margin-bottom: 3px; }
+  .box .box-sub  { font-size: 10px; color: #8b949e; }
+  .box code {
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 10px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+  }
+
+  /* colour tokens */
+  .c-blue   { background: #0c2d6b; border: 1px solid #1f6feb; }
+  .c-green  { background: #0a3622; border: 1px solid #3fb950; }
+  .c-orange { background: #3d1f00; border: 1px solid #d29922; }
+  .c-purple { background: #2d1b6b; border: 1px solid #8957e5; }
+  .c-red    { background: #3d0000; border: 1px solid #f85149; }
+  .c-teal   { background: #002d2d; border: 1px solid #3ec6c6; }
+  .c-grey   { background: #21262d; border: 1px solid #484f58; }
+
+  /* ── MIDDLE COLUMN SPECIFICS ─────────────── */
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── HORIZONTAL ROW OF BOXES ─────────────── */
+  .h-row {
+    display: grid;
+    gap: 10px;
+  }
+  .h-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .h-row-2 { grid-template-columns: 1fr 1fr; }
+  .h-row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  /* ── ARROW ───────────────────────────────── */
+  .arrow {
+    text-align: center;
+    font-size: 18px;
+    color: #484f58;
+    line-height: 1;
+    margin: 4px 0;
+  }
+  .arrow-label {
+    font-size: 10px;
+    color: #8b949e;
+    text-align: center;
+    margin-top: -4px;
+    margin-bottom: 4px;
+  }
+
+  /* ── LOCATION MAP (right col) ────────────── */
+  .location-block {
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #0d1117;
+  }
+  .location-block:last-child { margin-bottom: 0; }
+  .location-name {
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .lane-pill {
+    display: inline-block;
+    background: #21262d;
+    border: 1px solid #484f58;
+    border-radius: 20px;
+    font-size: 10px;
+    padding: 2px 8px;
+    margin: 2px 2px 2px 0;
+  }
+  /* ── PARAM TABLE ─────────────────────────── */
+  .param-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    padding: 3px 0;
+    border-bottom: 1px solid #21262d;
+  }
+  .param-row:last-child { border-bottom: none; }
+  .param-name  { color: #58a6ff; font-weight: 600; }
+  .param-value { color: #8b949e; font-family: monospace; }
+
+  /* ── SAFETY TABLE ────────────────────────── */
+  .safety-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .safety-item {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .safety-name { color: #d29922; font-weight: 700; margin-bottom: 2px; }
+  .safety-range { color: #8b949e; }
+
+  /* ── OUTPUT ICONS ────────────────────────── */
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    padding: 5px 0;
+    border-bottom: 1px solid #21262d;
+  }
+  .file-row:last-child { border-bottom: none; }
+  .file-icon { font-size: 14px; }
+  .file-desc { color: #8b949e; font-size: 10px; }
+
+  /* ── FULL WIDTH SECTION ──────────────────── */
+  .full-row {
+    max-width: 1200px;
+    margin: 20px auto 0;
+  }
+
+  /* ── PIPELINE FLOW ───────────────────────── */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+  .pipe-step {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    position: relative;
+  }
+  .pipe-box {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 8px;
+    font-size: 11px;
+    margin: 0 4px;
+    height: 100%;
+  }
+  .pipe-box .pipe-title { font-weight: 700; margin-bottom: 4px; color: #c9d1d9; }
+  .pipe-box .pipe-items { text-align: left; font-size: 10px; color: #8b949e; }
+  .pipe-box .pipe-items li { list-style: none; padding: 2px 0; }
+  .pipe-box .pipe-items li::before { content: '→ '; color: #58a6ff; }
+  .pipe-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #484f58;
+    padding: 0 2px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .section-header {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8b949e;
+    margin-bottom: 10px;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #161b22; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Bowling Machine Controller</h1>
+<div class="subtitle">System Architecture — Dataset Generator & Machine Calibration Engine</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#1f6feb"></div> Entry / API Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div> Core Engine</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#d29922"></div> Config / Calibration</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8957e5"></div> Algorithm</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3ec6c6"></div> Output / Files</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f85149"></div> Hardware / External</div>
+</div>
+
+<!-- THREE COLUMN LAYOUT -->
+<div class="arch-grid">
+
+  <!-- LEFT COLUMN: Entry Points + Config -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <div class="layer">
+      <div class="layer-title" style="color:#58a6ff;">Entry Points</div>
+
+      <div class="box c-blue">
+        <div class="box-title">Direct Python</div>
+        <div class="box-sub"><code>python3 lane1main.py</code></div>
+        <div class="box-sub" style="margin-top:4px;">Runs with hardcoded RPM map; writes lane JSON directly</div>
+      </div>
+
+      <div class="box c-blue">
+        <div class="box-title">HTTP Server</div>
+        <div class="box-sub"><code>python3 server.py</code> → port 8080</div>
+        <div class="box-sub" style="margin-top:4px;">
+          <code>POST /generate</code><br>
+          <code>GET  /default-config</code><br>
+          <code>POST /set-default</code>
+        </div>
+      </div>
+
+      <div class="box c-blue">
+        <div class="box-title">Programmatic Import</div>
+        <div class="box-sub"><code>from Configs.BLR.lane1main import ...</code></div>
+        <div class="box-sub" style="margin-top:4px;">SDK-style direct function call</div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-title" style="color:#d29922;">Speed RPM Map</div>
+      <div class="box c-orange" style="font-family:monospace;font-size:10px;">
+        <div class="param-row"><span class="param-name">60 km/h</span><span class="param-value">269–295 RPM</span></div>
+        <div class="param-row"><span class="param-name">70 km/h</span><span class="param-value">320 RPM</span></div>
+        <div class="param-row"><span class="param-name">80 km/h</span><span class="param-value">340 RPM</span></div>
+        <div class="param-row"><span class="param-name">90 km/h</span><span class="param-value">360 RPM</span></div>
+        <div class="param-row"><span class="param-name">100 km/h</span><span class="param-value">380 RPM</span></div>
+        <div class="param-row"><span class="param-name">110 km/h</span><span class="param-value">380–385 RPM</span></div>
+        <div class="param-row"><span class="param-name">120 km/h</span><span class="param-value">395 RPM</span></div>
+        <div class="param-row"><span class="param-name">130 km/h</span><span class="param-value">430 RPM</span></div>
+        <div class="param-row"><span class="param-name">140 km/h</span><span class="param-value">500 RPM</span></div>
+        <div class="param-row"><span class="param-name">150 km/h</span><span class="param-value">530 RPM</span></div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-title" style="color:#d29922;">Hardware Safety Ranges</div>
+      <div class="safety-grid">
+        <div class="safety-item"><div class="safety-name">RPM</div><div class="safety-range">150 – 700</div></div>
+        <div class="safety-item"><div class="safety-name">Pan</div><div class="safety-range">50 – 900</div></div>
+        <div class="safety-item"><div class="safety-name">Tilt</div><div class="safety-range">50 – 950</div></div>
+        <div class="safety-item"><div class="safety-name">L/R Tilt</div><div class="safety-range">100 – 950</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MIDDLE COLUMN: Core Engine -->
+  <div class="center-col">
+
+    <!-- Orchestration -->
+    <div class="layer">
+      <div class="layer-title" style="color:#3fb950;">Orchestration Layer — server.py</div>
+      <div class="h-row h-row-3">
+        <div class="box c-green" style="text-align:center;">
+          <div class="box-title">load_lane_module()</div>
+          <div class="box-sub">Dynamic import<br><code>Configs/{centre}/lane{N}main.py</code></div>
+        </div>
+        <div class="box c-green" style="text-align:center;">
+          <div class="box-title">update_lane_defaults()</div>
+          <div class="box-sub">Writes calibration back into <code>_LANE_DEFAULTS</code> in .py source</div>
+        </div>
+        <div class="box c-green" style="text-align:center;">
+          <div class="box-title">copy_output_files()</div>
+          <div class="box-sub">Copies JSON → root + pitch-mapping</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Generator -->
+    <div class="layer">
+      <div class="layer-title" style="color:#8957e5;">Core Generator — generate_minimal_bowling_dataset_with_rpm_map()</div>
+
+      <div class="h-row h-row-2" style="margin-bottom:10px;">
+        <div class="box c-purple">
+          <div class="box-title">Inputs</div>
+          <div class="box-sub">
+            • <code>speed_rpm_map</code><br>
+            • <code>speed_group_tuning</code><br>
+            • <code>pan_offset</code><br>
+            • <code>tilt_offset</code><br>
+            • <code>output_filename</code>
+          </div>
+        </div>
+        <div class="box c-purple">
+          <div class="box-title">Merge Phase</div>
+          <div class="box-sub">
+            Loads <code>_LANE_DEFAULTS</code> from module<br><br>
+            Merges user inputs over defaults → effective calibration dict
+          </div>
+        </div>
+      </div>
+
+      <div class="box c-purple">
+        <div class="box-title">Combination Generator — 1,210 entries per lane</div>
+        <div class="box-sub" style="margin-top:4px;">
+          <strong>Loop:</strong> 10 speeds (60–150) × 11 swing levels (−5…+5) × 11 spin levels (−5…+5) × 8 positions
+        </div>
+      </div>
+    </div>
+
+    <!-- calculate_machine_values -->
+    <div class="layer">
+      <div class="layer-title" style="color:#8957e5;">calculate_machine_values() — Per-Combination Engine</div>
+      <div class="h-row h-row-4">
+        <div class="box c-purple" style="text-align:center;">
+          <div class="box-title">① Baseline</div>
+          <div class="box-sub">CENTRE_BASELINES[speed]<br>Pan 500, Tilt 50–750<br>L/R Tilt 500–600</div>
+        </div>
+        <div class="box c-purple" style="text-align:center;">
+          <div class="box-title">② Position Δ</div>
+          <div class="box-sub">pan_delta<br>tilt_delta<br>lr_tilt_delta<br>per 8 positions</div>
+        </div>
+        <div class="box c-purple" style="text-align:center;">
+          <div class="box-title">③ Swing FX</div>
+          <div class="box-sub">swing_pan[|lvl|]<br>swing_tilt[|lvl|]<br>swing_rpm × ±lvl<br>sign-aware</div>
+        </div>
+        <div class="box c-purple" style="text-align:center;">
+          <div class="box-title">④ Spin FX</div>
+          <div class="box-sub">spin_lr_tilt[|lvl|]<br>split L/R<br>spin_pan<br>spin_tilt</div>
+        </div>
+      </div>
+      <div class="h-row h-row-2" style="margin-top:10px;">
+        <div class="box c-purple">
+          <div class="box-title">⑤ Group Calibration Offsets</div>
+          <div class="box-sub">pan_offset, tilt_offset, lr_tilt_offset, short_pitch_tilt_extra applied per speed group (G1–G5)</div>
+        </div>
+        <div class="box c-purple">
+          <div class="box-title">⑥ Clamp</div>
+          <div class="box-sub"><code>clamp(v, key)</code> → hardware limits: RPM[150,700] Pan[50,900] Tilt[50,950] L/R_Tilt[100,950]</div>
+        </div>
+        <div class="box c-purple" style="margin-top:8px;">
+          <div class="box-title">⑦ Randomness Layer — <code>np.random.seed(42)</code> set once</div>
+          <div class="box-sub">
+            <strong style="color:#c9d1d9;">BLR / NYC:</strong> Pan_actual = Pan ± 1.85 · Tilt_actual = Tilt ± 0.71 · L/R Tilt_actual = exact (no noise) · RPM Δ = fixed ×20/level<br>
+            <strong style="color:#d29922;">HOU:</strong> All 4 _actual fields ± 3.0 · RPM Δ itself randomised per (speed,position) using <code>rng.integers(20,31)</code> seeded by <code>hash("speed:position")</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div class="layer">
+      <div class="layer-title" style="color:#3ec6c6;">Output Layer</div>
+      <div class="h-row h-row-3">
+        <div class="box c-teal">
+          <div class="file-row"><span class="file-icon">📄</span><div><div>lane{N}.json</div><div class="file-desc">Configs/{centre}/lane{N}.json<br>Primary output</div></div></div>
+        </div>
+        <div class="box c-teal">
+          <div class="file-row"><span class="file-icon">📄</span><div><div>bowling_data.json</div><div class="file-desc">Root copy — consumed by control app</div></div></div>
+        </div>
+        <div class="box c-teal">
+          <div class="file-row"><span class="file-icon">📄</span><div><div>pitch-mapping.json</div><div class="file-desc">Configs/{centre}/pitch-mapping.json<br>Third copy</div></div></div>
+        </div>
+      </div>
+      <div style="margin-top:8px;" class="box c-teal">
+        <div class="box-title">JSON Schema (1,210 lookup entries)</div>
+        <div class="box-sub">
+          <code>data → {speed}_kmph → swing_levels → swing_level_{n} → spin_levels → spin_level_{n} → positions → {pos_name} → {L_RPM, R_RPM, Pan, Pan_actual, Tilt, Tilt_actual, Left_Tilt, Right_Tilt, X, Y}</code>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN: Locations + Delivery Positions -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <div class="layer">
+      <div class="layer-title" style="color:#3ec6c6;">Locations & Lanes</div>
+
+      <div class="location-block">
+        <div class="location-name" style="color:#58a6ff;">BLR — Bangalore</div>
+        <div>
+          <span class="lane-pill">Lane 1</span>
+          <span class="lane-pill">Lane 2</span>
+        </div>
+      </div>
+
+      <div class="location-block">
+        <div class="location-name" style="color:#d29922;">HOU — Houston</div>
+        <div>
+          <span class="lane-pill">Lane 1</span>
+          <span class="lane-pill">Lane 2</span>
+          <span class="lane-pill">Lane 3</span>
+          <span class="lane-pill">Lane 4</span>
+          <span class="lane-pill">Lane 5</span>
+          <span class="lane-pill">Lane 6</span>
+          <span class="lane-pill">Lane 7</span>
+        </div>
+      </div>
+
+      <div class="location-block">
+        <div class="location-name" style="color:#3fb950;">NYC — New York</div>
+        <div>
+          <span class="lane-pill">Lane 1</span>
+          <span class="lane-pill">Lane 2</span>
+          <span class="lane-pill">Lane 3</span>
+          <span class="lane-pill">Lane 4</span>
+          <span class="lane-pill">Lane 5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-title" style="color:#d29922;">Delivery Positions (8)</div>
+      <div style="font-size:10px;color:#8b949e;margin-bottom:8px;">Coordinate system: X=0 left, X=300 right, Y=8 short, Y=75 full</div>
+      <div class="box c-orange" style="font-size:10px;padding:8px;">
+        <div class="param-row"><span class="param-name">centre-0</span><span class="param-value">x:150 y:40 — stump line</span></div>
+        <div class="param-row"><span class="param-name">top-1</span><span class="param-value">x:150 y:8 — short (1 m)</span></div>
+        <div class="param-row"><span class="param-name">left-2</span><span class="param-value">x:0 y:40 — wide leg</span></div>
+        <div class="param-row"><span class="param-name">right-3</span><span class="param-value">x:300 y:40 — wide off</span></div>
+        <div class="param-row"><span class="param-name">bottom-4</span><span class="param-value">x:150 y:75 — full (9.4 m)</span></div>
+        <div class="param-row"><span class="param-name">top-mid-centre-5</span><span class="param-value">x:150 y:25 — 3.1 m</span></div>
+        <div class="param-row"><span class="param-name">top-mid-left-6</span><span class="param-value">x:0 y:25 — 3.1 m left</span></div>
+        <div class="param-row"><span class="param-name">top-mid-right-7</span><span class="param-value">x:300 y:25 — 3.1 m right</span></div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-title" style="color:#f85149;">External Hardware</div>
+      <div class="box c-red">
+        <div class="box-title">Control System</div>
+        <div class="box-sub">Reads <code>bowling_data.json</code>; looks up (speed, swing, spin, position) → sends to machine via serial/CAN</div>
+      </div>
+      <div class="box c-red" style="margin-top:8px;">
+        <div class="box-title">Bowling Machine Hardware</div>
+        <div class="box-sub">
+          🔵 Left Motor RPM<br>
+          🔵 Right Motor RPM<br>
+          🟡 Pan Servo (horizontal aim)<br>
+          🟡 Tilt Servo (pitch/length)<br>
+          🟡 L Tilt Servo (wheel angle)<br>
+          🟡 R Tilt Servo (wheel angle)
+        </div>
+      </div>
+    </div>
+
+    <div class="layer">
+      <div class="layer-title" style="color:#d29922;">Speed Groups</div>
+      <div class="box c-orange" style="font-size:10px;">
+        <div class="param-row"><span class="param-name">G1</span><span class="param-value">60–70 km/h</span></div>
+        <div class="param-row"><span class="param-name">G2</span><span class="param-value">80 km/h</span></div>
+        <div class="param-row"><span class="param-name">G3</span><span class="param-value">90–100 km/h</span></div>
+        <div class="param-row"><span class="param-name">G4</span><span class="param-value">110–120 km/h</span></div>
+        <div class="param-row"><span class="param-name">G5</span><span class="param-value">130–150 km/h</span></div>
+      </div>
+      <div style="font-size:10px;color:#8b949e;margin-top:8px;">Each group has independent pan/tilt/lr_tilt offsets and per-level swing/spin tables.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FULL WIDTH: Data Pipeline -->
+<div class="full-row">
+
+  <!-- Phase 1: Python generates the JSON -->
+  <div class="layer" style="margin-bottom:12px;">
+    <div class="section-header" style="color:#8957e5;">Phase 1 — Python generates the JSON</div>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#1f6feb;">
+          <div class="pipe-title" style="color:#58a6ff;">Trigger</div>
+          <ul class="pipe-items">
+            <li>Direct python3 run</li>
+            <li>POST /generate</li>
+            <li>Programmatic import</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#3fb950;">
+          <div class="pipe-title" style="color:#3fb950;">server.py</div>
+          <ul class="pipe-items">
+            <li>load_lane_module()</li>
+            <li>Merge _LANE_DEFAULTS</li>
+            <li>Pass calibration dict</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#8957e5;">
+          <div class="pipe-title" style="color:#8957e5;">Generator Loop</div>
+          <ul class="pipe-items">
+            <li>1,210 combinations</li>
+            <li>group_params_for()</li>
+            <li>calculate_machine()</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#8957e5;">
+          <div class="pipe-title" style="color:#8957e5;">Per Combination</div>
+          <ul class="pipe-items">
+            <li>Baseline + Position Δ</li>
+            <li>Swing + Spin FX</li>
+            <li>Group offsets + Clamp</li>
+            <li>Noise baked in</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#3ec6c6;">
+          <div class="pipe-title" style="color:#3ec6c6;">JSON Written</div>
+          <ul class="pipe-items">
+            <li>lane{N}.json</li>
+            <li>bowling_data.json</li>
+            <li>pitch-mapping.json</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2: Controller reads JSON and drives hardware -->
+  <div class="layer">
+    <div class="section-header" style="color:#f85149;">Phase 2 — Controller reads JSON and drives hardware</div>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#3ec6c6;">
+          <div class="pipe-title" style="color:#3ec6c6;">bowling_data.json</div>
+          <ul class="pipe-items">
+            <li>Pre-computed lookup</li>
+            <li>1,210 entries per lane</li>
+            <li>All combos baked in</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#f85149;">
+          <div class="pipe-title" style="color:#f85149;">Control System</div>
+          <ul class="pipe-items">
+            <li>Player picks speed / swing / spin / position</li>
+            <li>Key lookup in JSON</li>
+            <li>No computation needed</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#f85149;">
+          <div class="pipe-title" style="color:#f85149;">Send to Machine</div>
+          <ul class="pipe-items">
+            <li>L_RPM → Left motor</li>
+            <li>R_RPM → Right motor</li>
+            <li>Pan → Horizontal servo</li>
+            <li>Tilt → Pitch servo</li>
+            <li>L/R Tilt → Wheel tilt</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipe-arrow">›</div>
+      <div class="pipe-step">
+        <div class="pipe-box" style="border-color:#f85149;">
+          <div class="pipe-title" style="color:#f85149;">Bowling Machine</div>
+          <ul class="pipe-items">
+            <li>Spins up wheels</li>
+            <li>Aims at target line</li>
+            <li>Sets pitch length</li>
+            <li>Releases ball</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center;font-size:10px;color:#484f58;margin-top:24px;padding-bottom:12px;">
+  Bowling Machine Controller · Architecture Diagram
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bowling Machine — Call Flow</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #fff;
+  color: #000;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 48px 32px 80px;
+}
+
+/* ── PAGE TITLE ── */
+.page-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  color: #000;
+  margin-bottom: 6px;
+}
+.page-sub {
+  text-align: center;
+  font-size: 16px;
+  color: #000;
+  margin-bottom: 56px;
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+
+/* ── FLOW WRAPPER ── */
+.flow {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── STEP BLOCK ── */
+.step {
+  width: 100%;
+  border: 3px solid #000;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* ── STEP HEADER ── */
+.step-head {
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+}
+.step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: #fff;
+}
+.step-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+.step-subtitle {
+  font-size: 13px;
+  color: #ccc;
+  font-family: 'Courier New', monospace;
+  margin-top: 2px;
+}
+
+/* ── STEP BODY ── */
+.step-body {
+  padding: 24px 26px;
+  background: #fff;
+}
+
+/* ── BIG ARROW ── */
+.big-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  width: 100%;
+}
+.big-arrow svg { display: block; }
+
+/* ── LABEL ON ARROW ── */
+.arrow-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #000;
+  background: #fff;
+  padding: 2px 10px;
+  margin: 2px 0;
+  border: 1.5px solid #000;
+  border-radius: 2px;
+}
+
+/* ── INPUT GRID ── */
+.input-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.input-col-label {
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #000;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #000;
+}
+.param-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+.param-row:last-child { border-bottom: none; }
+.param-name {
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000;
+  min-width: 130px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+.param-body { flex: 1; min-width: 0; }
+.param-desc {
+  font-size: 15px;
+  color: #000;
+  line-height: 1.5;
+}
+.param-vals {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: #000;
+  background: #f2f2f2;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-top: 4px;
+  border: 1px solid #bbb;
+}
+
+/* ── DIAMOND ── */
+.diamond-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.diamond-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #000;
+  margin-bottom: 6px;
+}
+
+/* ── FORK ── */
+.fork {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 0;
+}
+.fork-branch {
+  border: 3px solid #000;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.fork-head {
+  padding: 12px 16px;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fork-head-false { background: #f2f2f2; color: #000; border-bottom: 2px solid #000; }
+.fork-head-true  { background: #000; color: #fff; border-bottom: 2px solid #000; }
+.fork-body {
+  padding: 16px;
+  background: #fff;
+}
+.fork-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 15px;
+  color: #000;
+  line-height: 1.5;
+}
+.fork-item:last-child { border-bottom: none; }
+.fork-bullet {
+  width: 8px;
+  height: 8px;
+  background: #000;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* ── VERTICAL CHAIN ── */
+.h-chain {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.chain-step {
+  display: flex;
+  align-items: stretch;
+  border: 2.5px solid #000;
+}
+.chain-step + .chain-step { margin-top: -2.5px; }
+.chain-head {
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  min-width: 240px;
+  flex-shrink: 0;
+}
+.chain-num {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.chain-body {
+  padding: 12px 18px;
+  font-size: 13px;
+  color: #000;
+  line-height: 1.6;
+  flex: 1;
+  border-left: 3px solid #000;
+}
+.chain-arr {
+  font-size: 22px;
+  font-weight: 700;
+  color: #000;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 2px 0 2px 30px;
+  height: 26px;
+}
+
+/* ── CODE SNIPPET ── */
+.code-fn {
+  background: #f2f2f2;
+  border: 1.5px solid #bbb;
+  border-left: 4px solid #000;
+  border-radius: 3px;
+  padding: 12px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #000;
+  overflow-x: auto;
+  white-space: pre;
+  margin-top: 14px;
+}
+.cc { color: #555; font-style: italic; }   /* comment */
+.ck { font-weight: 700; color: #000; }     /* keyword/key */
+
+/* ── FORMULA BOX ── */
+.formula-box {
+  background: #f8f8f8;
+  border: 1.5px solid #bbb;
+  border-left: 4px solid #000;
+  border-radius: 3px;
+  padding: 12px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #000;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ── TWO-COL INSIDE STEP ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px;
+}
+
+/* ── SECTION LABEL INSIDE BODY ── */
+.section-label {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #000;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #000;
+}
+
+/* ── NOTE / CALLOUT ── */
+.callout {
+  background: #f2f2f2;
+  border-left: 4px solid #000;
+  padding: 12px 16px;
+  font-size: 15px;
+  color: #000;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+.callout strong { font-weight: 700; }
+
+/* ── TABLE ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 10px;
+}
+th {
+  background: #000;
+  color: #fff;
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 700;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+td {
+  padding: 9px 14px;
+  border-bottom: 1px solid #ddd;
+  color: #000;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+td code, th code {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  background: #f0f0f0;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+/* ── OUTPUT FIELD ROW ── */
+.out-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 2px solid #eee;
+}
+.out-row:last-child { border-bottom: none; }
+.out-name {
+  font-family: 'Courier New', monospace;
+  font-size: 17px;
+  font-weight: 700;
+  color: #000;
+  min-width: 170px;
+  flex-shrink: 0;
+}
+.out-desc {
+  font-size: 15px;
+  color: #000;
+  flex: 1;
+  line-height: 1.6;
+}
+.out-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  font-family: 'Segoe UI', sans-serif;
+  white-space: nowrap;
+}
+.hw { background: #000; color: #fff; }
+.dp { background: #fff; color: #000; border: 2px solid #000; }
+
+/* ── JSON BLOCK ── */
+.json-block {
+  background: #f2f2f2;
+  border: 1.5px solid #bbb;
+  border-radius: 3px;
+  padding: 14px 18px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #000;
+  overflow-x: auto;
+}
+.jk { font-weight: 700; color: #000; }
+.jv { color: #000; }
+.jc { color: #555; font-style: italic; }
+
+/* ── INLINE CODE ── */
+ic {
+  display: inline;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  background: #f0f0f0;
+  border: 1px solid #bbb;
+  border-radius: 2px;
+  padding: 1px 6px;
+  color: #000;
+}
+
+/* ── PRE-COMPUTATION STANDALONE SECTION ── */
+.precomp-standalone {
+  width: 100%;
+  border: 3px solid #000;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.precomp-standalone-head {
+  background: #2a2a2a;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.precomp-standalone-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: #888;
+}
+.precomp-standalone-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+.precomp-standalone-sub {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: #ccc;
+  margin-top: 2px;
+  line-height: 1.6;
+}
+.precomp-standalone-body {
+  padding: 24px 26px;
+  background: #fff;
+}
+
+/* ── MERGE LINE ── */
+.merge-line {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  height: 32px;
+}
+</style>
+</head>
+<body>
+
+<div class="page-title">BowlingMachineController — Call Flow</div>
+<div class="page-sub">getSessionConfig() → JSON lookup → machineConfig[ ] per ball → hardware output</div>
+
+<div class="flow">
+
+<!-- ════════════════════════════════════════════
+     STEP 1 — WHAT YOU SEND IN
+════════════════════════════════════════════ -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">1</div>
+    <div>
+      <div class="step-title">Input Parameters</div>
+      <div class="step-subtitle">getSessionConfig( ballConfig, sessionOptions )</div>
+    </div>
+  </div>
+  <div class="step-body">
+    <div class="input-grid">
+
+      <!-- ballConfig -->
+      <div>
+        <div class="input-col-label">ballConfig — Delivery Parameters</div>
+        <div class="param-row">
+          <div class="param-name">speed</div>
+          <div class="param-body">
+            <div class="param-desc">Delivery speed in km/h. Must match a supported value exactly — the JSON is keyed by these discrete speeds. Any other value will return an error from <ic>_validateAndLoad()</ic>.</div>
+            <div class="param-vals">60 · 70 · 80 · 90 · 100 · 110 · 120 · 130 · 140 · 150</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">x</div>
+          <div class="param-body">
+            <div class="param-desc">Horizontal pitch coordinate. Maps to Pan servo output. 0 = leg side, 150 = stump line centre, 300 = off side. Used for Euclidean distance lookup against anchor X values.</div>
+            <div class="param-vals">integer · 0 – 300</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">y</div>
+          <div class="param-body">
+            <div class="param-desc">Pitch length coordinate. Maps to Tilt servo output. Low Y = low Tilt = short pitch. High Y = high Tilt = full delivery. Clamped internally to [8, 75]. Used with X for distance lookup against anchor Y values.</div>
+            <div class="param-vals">8 (short) · 25 (3.1 m) · 40 (good length) · 75 (yorker)</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">swingLevel</div>
+          <div class="param-body">
+            <div class="param-desc">Swing magnitude and direction. Sign determines Pan shift direction. Magnitude indexes into <ic>swing_pan[|n|]</ic> and <ic>swing_tilt[|n|]</ic> maps. Splits L_RPM and R_RPM symmetrically around base RPM.</div>
+            <div class="param-vals">integer · −5 … 0 … +5</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">spinLevel</div>
+          <div class="param-body">
+            <div class="param-desc">Spin magnitude and direction. Sign determines Left_Tilt / Right_Tilt split direction. Magnitude indexes into <ic>spin_lr_tilt[|n|]</ic>. Zero RPM effect. Zero Pan effect in default calibration.</div>
+            <div class="param-vals">integer · −5 … 0 … +5</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- sessionOptions -->
+      <div>
+        <div class="input-col-label">sessionOptions — Session Flags</div>
+        <div class="param-row">
+          <div class="param-name">isRandom</div>
+          <div class="param-body">
+            <div class="param-desc">Enables per-ball variation mode. When <ic>true</ic>, the session planner allocates variation slots per over and calls <ic>_buildBallParams()</ic> + <ic>_applyMachineValueDrift()</ic> for each slot. Default balls still use static lookup.</div>
+            <div class="param-vals">boolean · default: false</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">isAllRandom</div>
+          <div class="param-body">
+            <div class="param-desc">Forces every ball index to be a variation ball — bypasses the over-slot planner entirely. Implicitly sets <ic>isRandom = true</ic>. Picks ball type via <ic>_pickAllRandomType(rng, level)</ic>.</div>
+            <div class="param-vals">boolean · default: false</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">randomLevel</div>
+          <div class="param-body">
+            <div class="param-desc">Controls drift magnitude and available ball-type pool in <ic>_buildBallParams()</ic>. L1: speed ±5–7, length ±20 cm. L2: speed ±7–10, length ±30 cm, spin swaps. L3: speed ±10–15, length ±50 cm, full spin/swing reversal.</div>
+            <div class="param-vals">1 · 2 · 3 · default: 1</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">totalBalls</div>
+          <div class="param-body">
+            <div class="param-desc">Total balls to pre-plan. Determines how many calls to <ic>_planOver()</ic> are made. Each call builds <ic>overVarSlots</ic> and <ic>overVarTypes</ic> for one 6-ball over.</div>
+            <div class="param-vals">integer · 1 – 999 · default: 135</div>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-name">handedness</div>
+          <div class="param-body">
+            <div class="param-desc">Batsman handedness. For <ic>"LHB"</ic> the base X is mirrored: <ic>x = 2 × pitchCentre − x</ic> (pitchCentre = 160). Variation balls are also reflected on corridor overshoot. Affects X bounds enforcement.</div>
+            <div class="param-vals">"RHB" · "LHB" · default: "RHB"</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- arrow -->
+<div class="big-arrow">
+  <svg width="4" height="36" viewBox="0 0 4 36"><rect x="0" y="0" width="4" height="36" fill="#000"/></svg>
+  <svg width="40" height="20" viewBox="0 0 40 20"><polygon points="0,0 20,20 40,0" fill="#000"/></svg>
+</div>
+
+<!-- ════════════════════════════════════════════
+     STEP 2 — IS IT RANDOM?
+════════════════════════════════════════════ -->
+<div class="diamond-wrap">
+  <div class="diamond-label">Step 2 — Conditional Branch</div>
+  <svg width="340" height="110" viewBox="0 0 340 110">
+    <polygon points="170,6 334,55 170,104 6,55" fill="#fff" stroke="#000" stroke-width="3"/>
+    <text x="170" y="44" text-anchor="middle" font-family="'Courier New',monospace" font-size="15" font-weight="700" fill="#000">isRandom === true</text>
+    <text x="170" y="64" text-anchor="middle" font-family="'Courier New',monospace" font-size="14" fill="#000">|| isAllRandom === true ?</text>
+  </svg>
+  <!-- fork lines with labels -->
+  <div style="width:100%;display:flex;justify-content:space-between;padding:0 60px;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:1px;color:#000;border:2px solid #000;padding:2px 12px;border-radius:2px;">NO — FIXED</div>
+      <svg width="4" height="22"><rect x="0" y="0" width="4" height="22" fill="#000"/></svg>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:1px;color:#fff;background:#000;padding:3px 12px;border-radius:2px;">YES — RANDOM</div>
+      <svg width="4" height="22"><rect x="0" y="0" width="4" height="22" fill="#000"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- fork paths -->
+<div class="fork" style="margin-top:0;">
+  <div class="fork-branch">
+    <div class="fork-head fork-head-false">
+      <svg width="22" height="22"><rect x="0" y="0" width="22" height="22" fill="#000" rx="2"/><text x="11" y="16" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#fff">F</text></svg>
+      getMachineConfig(baseParams) — deterministic path
+    </div>
+    <div class="fork-body">
+      <div class="fork-item"><div class="fork-bullet"></div><div><strong>getMachineConfig(speed, x, y, swingLevel, spinLevel)</strong> — single call with the original baseParams. No drift applied.</div></div>
+      <div class="fork-item"><div class="fork-bullet"></div><div>Every <ic>balls[i].machineConfig</ic> is identical — same Pan, Tilt, L/R RPM, L/R Tilt for all i.</div></div>
+      <div class="fork-item"><div class="fork-bullet"></div><div><ic>isVariation = false</ic> for all ball entries. <ic>ballType = "default"</ic>. No RNG state consumed.</div></div>
+    </div>
+  </div>
+  <div class="fork-branch">
+    <div class="fork-head fork-head-true">
+      <svg width="22" height="22"><rect x="0" y="0" width="22" height="22" fill="#fff" rx="2"/><text x="11" y="16" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#000">T</text></svg>
+      isRandom = true — Dynamic Session
+    </div>
+    <div class="fork-body">
+      <div class="fork-item"><div class="fork-bullet" style="background:#fff;border:2px solid #000;"></div><div><strong>_planOver(rng, level)</strong> — pre-computes <ic>overVarSlots[ ]</ic> and <ic>overVarTypes{ }</ic> for each 6-ball over before the session starts.</div></div>
+      <div class="fork-item"><div class="fork-bullet" style="background:#fff;border:2px solid #000;"></div><div><strong>Default slots:</strong> <ic>getMachineConfig(baseParams)</ic> — identical to the false branch.</div></div>
+      <div class="fork-item"><div class="fork-bullet" style="background:#fff;border:2px solid #000;"></div><div><strong>Variation slots:</strong> <ic>_buildBallParams(type, base, rng, level)</ic> drifts speed/x/y/spin/swing → fresh <ic>getMachineConfig()</ic> call → <ic>_applyMachineValueDrift()</ic> adds post-lookup tilt noise.</div></div>
+      <div class="fork-item"><div class="fork-bullet" style="background:#fff;border:2px solid #000;"></div><div><strong>isAllRandom = true:</strong> every index calls <ic>_pickAllRandomType(rng, level)</ic> — over planner is bypassed.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- merge arrow -->
+<div style="width:100%;display:flex;justify-content:center;padding:0 0;">
+  <svg width="100%" height="30" viewBox="0 0 860 30" preserveAspectRatio="none">
+    <line x1="215" y1="0" x2="430" y2="28" stroke="#000" stroke-width="3"/>
+    <line x1="645" y1="0" x2="430" y2="28" stroke="#000" stroke-width="3"/>
+  </svg>
+</div>
+<div class="big-arrow" style="margin-top:-8px;">
+  <svg width="40" height="20" viewBox="0 0 40 20"><polygon points="0,0 20,20 40,0" fill="#000"/></svg>
+</div>
+
+<!-- ════════════════════════════════════════════
+     STEP 3 — LOOKING UP THE TABLE
+════════════════════════════════════════════ -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">3</div>
+    <div>
+      <div class="step-title">JSON Lookup — Runtime Resolution</div>
+      <div class="step-subtitle">getMachineConfig( speed, x, y, swingLevel, spinLevel )</div>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <div class="callout" style="margin-top:0;margin-bottom:20px;">
+      <strong>No runtime computation.</strong> <ic>ensureDataLoaded()</ic> parses <ic>bowling_data.json</ic> once into memory. All 9,680 entries are keyed by speed → swing_level → spin_level → position. <ic>getMachineConfig()</ic> navigates that tree and resolves the nearest anchor via Euclidean distance — returning a fully-computed <ic>machineConfig</ic> object.
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-label">JSON Tree Navigation — ensureDataLoaded() + tree walk</div>
+        <div class="fork-item" style="border-bottom:1px solid #e0e0e0;padding:10px 0;"><div class="fork-bullet"></div><div style="font-size:15px;"><ic>ensureDataLoaded()</ic> — parses <ic>bowling_data.json</ic> on first call; subsequent calls return the cached object.</div></div>
+        <div class="fork-item" style="border-bottom:1px solid #e0e0e0;padding:10px 0;"><div class="fork-bullet"></div><div style="font-size:15px;">Tree path: <ic>data[`${speed}_kmph`] → .swing_levels[`swing_level_${swingLevel}`] → .spin_levels[`spin_level_${spinLevel}`] → .positions</ic></div></div>
+        <div class="fork-item" style="border-bottom:1px solid #e0e0e0;padding:10px 0;"><div class="fork-bullet"></div><div style="font-size:15px;">Resolved node contains 8 anchor entries, each with fields: <ic>X</ic>, <ic>Y</ic>, <ic>Pan</ic>, <ic>Tilt</ic>, <ic>L_RPM</ic>, <ic>R_RPM</ic>, <ic>Left_Tilt</ic>, <ic>Right_Tilt</ic> + 4 <ic>_actual</ic> variants.</div></div>
+        <div class="fork-item" style="border-bottom:1px solid #e0e0e0;padding:10px 0;"><div class="fork-bullet"></div><div style="font-size:15px;">For each anchor: <ic>dist = √((anchor.X−x)² + (anchor.Y−y)²)</ic>. Threshold: <ic>dist &lt; 5</ic> (or <ic>&lt; 3</ic> for 110 km/h) → exact match.</div></div>
+        <div class="fork-item" style="padding:10px 0;"><div class="fork-bullet"></div><div style="font-size:15px;"><strong>Exact match:</strong> anchor values used directly. <strong>No exact match:</strong> inverse-distance weighted interpolation across the 6 nearest anchors.</div></div>
+
+        <div class="code-fn"><span class="cc">// Navigate the JSON tree:</span>
+data[<span class="ck">`${speed}_kmph`</span>]
+  .swing_levels[<span class="ck">`swing_level_${swingLevel}`</span>]
+  .spin_levels[<span class="ck">`spin_level_${spinLevel}`</span>]
+  .positions
+<span class="cc">// → 8 anchors, each with X, Y, and all machine values</span>
+
+<span class="cc">// Find nearest anchor:</span>
+dist = √( (anchor.X − x)² + (anchor.Y − y)² )
+<span class="ck">if</span> dist &lt; 5  → exact match (use directly)
+<span class="ck">else</span>        → interpolate from 6 nearest</div>
+      </div>
+
+      <div>
+        <div class="section-label">Anchor Coordinate Map — 8 entries per node</div>
+        <table>
+          <thead><tr><th>Position</th><th>X</th><th>Y</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td><code>centre-0</code></td><td>150</td><td>40</td><td>Stumps, good length</td></tr>
+            <tr><td><code>top-1</code></td><td>150</td><td>8</td><td>Stumps, short / bouncer</td></tr>
+            <tr><td><code>left-2</code></td><td>0</td><td>40</td><td>Leg side, good length</td></tr>
+            <tr><td><code>right-3</code></td><td>300</td><td>40</td><td>Off side, good length</td></tr>
+            <tr><td><code>bottom-4</code></td><td>150</td><td>75</td><td>Stumps, full / yorker</td></tr>
+            <tr><td><code>top-mid-5</code></td><td>150</td><td>25</td><td>Stumps, 3.1 m length</td></tr>
+            <tr><td><code>top-mid-left-6</code></td><td>0</td><td>25</td><td>Leg side, 3.1 m</td></tr>
+            <tr><td><code>top-mid-right-7</code></td><td>300</td><td>25</td><td>Off side, 3.1 m</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>Example:</strong> <ic>x=120, y=38</ic> → closest anchor: <ic>centre-0</ic> (X=150, Y=40), dist ≈ 36. Exceeds threshold → interpolated. Weights: <ic>w_i = 1 / dist_i²</ic>, normalised across 6 nearest. Each output field: <ic>value = Σ(w_i × anchor_i.field) / Σ(w_i)</ic>. <ic>matchType = "interpolated"</ic> set on the returned config.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- arrow -->
+<div class="big-arrow">
+  <svg width="4" height="36" viewBox="0 0 4 36"><rect x="0" y="0" width="4" height="36" fill="#000"/></svg>
+  <div class="arrow-label">Pre-computed Dataset — lane1main.py</div>
+  <svg width="4" height="36" viewBox="0 0 4 36"><rect x="0" y="0" width="4" height="36" fill="#000"/></svg>
+  <svg width="40" height="20" viewBox="0 0 40 20"><polygon points="0,0 20,20 40,0" fill="#000"/></svg>
+</div>
+
+<div class="precomp-standalone">
+  <div class="precomp-standalone-head">
+    <div class="precomp-standalone-label">Always Pre-computed — Never evaluated at runtime</div>
+    <div class="precomp-standalone-title">Dataset Generation — calculate_machine_values()</div>
+    <div class="precomp-standalone-sub">Each lane has its own Python generator: <strong style="color:#fff;">lane1main.py</strong>, <strong style="color:#fff;">lane2main.py</strong> … · Run once offline per lane · Output: <strong style="color:#fff;">bowling_data.json</strong> · Controller only reads the emitted JSON — never calls this code at runtime.</div>
+  </div>
+  <div class="precomp-standalone-body">
+
+    <!-- computation chain -->
+    <div class="section-label" style="margin-bottom:12px;">calculate_machine_values() — 7-stage pipeline per combination</div>
+    <div class="h-chain" style="margin-bottom:24px;">
+
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">①</span>CENTRE_BASELINES[speed]</div>
+        <div class="chain-body">Index into <ic>CENTRE_BASELINES</ic> dict keyed by speed. Yields <ic>baseline_pan</ic>, <ic>baseline_tilt</ic>, <ic>baseline_lr</ic>, <ic>base_rpm</ic> — physically calibrated per speed.</div>
+      </div>
+      <div class="chain-arr">↓</div>
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">②</span>pan_delta + tilt_delta[pos]</div>
+        <div class="chain-body">Look up <ic>pan_delta[position]</ic> (X-axis shift) and <ic>tilt_delta[position]</ic> (Y-axis length shift). Added directly to the baseline values.</div>
+      </div>
+      <div class="chain-arr">↓</div>
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">③</span>swing_pan / swing_tilt / RPM split</div>
+        <div class="chain-body"><ic>Pan -= s_sign × swing_pan[|swing|]</ic>. <ic>Tilt += swing_tilt[|swing|]</ic>. RPM: <ic>L_RPM = base + swing×20</ic>, <ic>R_RPM = base − swing×20</ic>.</div>
+      </div>
+      <div class="chain-arr">↓</div>
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">④</span>spin_lr_tilt separation</div>
+        <div class="chain-body"><ic>Left_Tilt = baseline_lr + p_sign × spin_lr_tilt[|spin|]</ic>. <ic>Right_Tilt = baseline_lr − p_sign × spin_lr_tilt[|spin|]</ic>. Zero Pan, zero RPM effect.</div>
+      </div>
+      <div class="chain-arr">↓</div>
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">⑤</span>group_params_for_speed()</div>
+        <div class="chain-body">Calls <ic>group_params_for_speed(speed)</ic> → returns <ic>{pan_offset, tilt_offset, lr_offset}</ic> for the matched speed group (G1–G6). Adds offsets to all computed values.</div>
+      </div>
+      <div class="chain-arr">↓</div>
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">⑥</span>clamp(v, key) → SAFETY_RANGES</div>
+        <div class="chain-body">Each output field passed through <ic>clamp(value, SAFETY_RANGES[key])</ic>. Prevents out-of-bound servo or motor commands that could damage hardware.</div>
+      </div>
+      <div class="chain-arr">↓</div>
+      <div class="chain-step">
+        <div class="chain-head"><span class="chain-num">⑦</span>np.random.seed(42) → _actual fields</div>
+        <div class="chain-body"><ic>np.random.seed(42)</ic> set once before the outer loop. Each combo draws next values: <ic>Pan_actual = Pan + U(−1.85, +1.85)</ic>, <ic>Tilt_actual = Tilt + U(−0.71, +0.71)</ic>. L/R Tilt Actual = exact copy, no noise.</div>
+      </div>
+
+    </div>
+
+    <!-- formulas -->
+    <div class="two-col" style="margin-bottom:20px;">
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">CENTRE_BASELINES[] — speed-indexed calibration table</div>
+        <table>
+          <thead><tr><th>Speed</th><th>Starting Tilt</th><th>Wheel base</th><th>Pan base</th></tr></thead>
+          <tbody>
+            <tr><td>60 km/h</td><td>50 (very flat)</td><td>600</td><td>500</td></tr>
+            <tr><td>80 km/h</td><td>200</td><td>500</td><td>500</td></tr>
+            <tr><td>100 km/h</td><td>400</td><td>500</td><td>500</td></tr>
+            <tr><td>110 km/h</td><td>525</td><td>500</td><td>500</td></tr>
+            <tr><td>130 km/h</td><td>650</td><td>500</td><td>500</td></tr>
+            <tr><td>150 km/h</td><td>750 (steep)</td><td>500</td><td>500</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <ic>baseline_tilt</ic> increases with speed because higher wheel RPM imparts more velocity — to pitch at the same <ic>Y</ic> coordinate, the launch angle (Tilt) must compensate. <ic>baseline_tilt</ic> is determined empirically per speed during machine calibration, not computed analytically.
+        </div>
+
+        <div class="section-label" style="margin-top:18px;margin-bottom:10px;">SAFETY_RANGES — clamp(v, key) bounds</div>
+        <table>
+          <thead><tr><th>Value</th><th>Min</th><th>Max</th></tr></thead>
+          <tbody>
+            <tr><td>Wheel RPM (each)</td><td>150</td><td>700</td></tr>
+            <tr><td>Pan (aim)</td><td>50</td><td>900</td></tr>
+            <tr><td>Tilt (pitch angle)</td><td>50</td><td>950</td></tr>
+            <tr><td>Left / Right Tilt</td><td>100</td><td>950</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">Formula Reference — lane1main.py:calculate_machine_values()</div>
+
+        <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;margin-bottom:6px;">Pan — left/right aim</div>
+        <div class="formula-box"><span class="cc"># s_sign: +1 right swing, -1 left swing</span>
+<span class="ck">Pan</span> = baseline_pan[speed]        <span class="cc"># e.g. 500</span>
+    + pan_delta[position]          <span class="cc"># line shift (X coord)</span>
+    - s_sign × swing_pan[|swing|]  <span class="cc"># swing moves aim</span>
+    + group_pan_offset             <span class="cc"># machine calibration</span></div>
+
+        <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;margin:14px 0 6px;">Tilt — pitch length angle</div>
+        <div class="formula-box"><span class="ck">Tilt</span> = baseline_tilt[speed]       <span class="cc"># speed starting angle</span>
+     + tilt_delta[position]        <span class="cc"># Y coord (length shift)</span>
+     + swing_tilt[|swing|]         <span class="cc"># swing adds tilt</span>
+     + group_tilt_offset           <span class="cc"># calibration</span>
+<span class="cc"># Low Tilt = shorter ball.  High Tilt = fuller ball.</span>
+<span class="cc"># Short pitch position: adds extra_short_pitch_tilt</span></div>
+
+        <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;margin:14px 0 6px;">RPM — wheel speed (swing splits the two wheels)</div>
+        <div class="formula-box"><span class="cc"># Swing uses next speed's RPM as base (extra energy needed)</span>
+<span class="ck">L_RPM</span> = base_rpm + (swing × 20) + speed_tweak
+<span class="ck">R_RPM</span> = base_rpm - (swing × 20) + speed_tweak
+<span class="cc"># Spin = zero RPM effect. Spin only tilts the wheels.</span></div>
+
+        <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;margin:14px 0 6px;">Left / Right Tilt — wheel angle (spin separates them)</div>
+        <div class="formula-box"><span class="cc"># p_sign: +1 off spin, -1 leg spin</span>
+<span class="cc"># spin_lr: level 1→100, 2→200, 3→300, 4→400, 5→500</span>
+<span class="ck">Left_Tilt</span>  = baseline_lr + group_offset + p_sign × spin_lr
+<span class="ck">Right_Tilt</span> = baseline_lr + group_offset - p_sign × spin_lr
+<span class="cc"># Off spin: Left wheel tilts up, Right tilts down.
+# Leg spin: Right tilts up, Left tilts down.</span></div>
+
+        <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;margin:14px 0 6px;">Noise — baked into display-only fields</div>
+        <div class="formula-box"><span class="cc"># seed(42) set ONCE before the loop — never resets.</span>
+<span class="cc"># Each combo draws the NEXT number from the sequence.</span>
+<span class="ck">Pan_actual</span>  = Pan  + random(−1.85, +1.85)
+<span class="ck">Tilt_actual</span> = Tilt + random(−0.71, +0.71)
+<span class="cc"># L/R Tilt Actual = exact copy, no noise.</span></div>
+      </div>
+
+    </div>
+
+  </div><!-- /precomp-standalone-body -->
+</div><!-- /precomp-standalone -->
+
+<!-- arrow -->
+<div class="big-arrow">
+  <svg width="4" height="36" viewBox="0 0 4 36"><rect x="0" y="0" width="4" height="36" fill="#000"/></svg>
+  <div class="arrow-label">bowling_data.json — output schema</div>
+  <svg width="4" height="36" viewBox="0 0 4 36"><rect x="0" y="0" width="4" height="36" fill="#000"/></svg>
+  <svg width="40" height="20" viewBox="0 0 40 20"><polygon points="0,0 20,20 40,0" fill="#000"/></svg>
+</div>
+
+<!-- ════════════════════════════════════════════
+     STEP 4 — JSON STRUCTURE
+════════════════════════════════════════════ -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">4</div>
+    <div>
+      <div class="step-title">Output Schema — bowling_data.json</div>
+      <div class="step-subtitle">data[speed_kmph].swing_levels[swing_level_N].spin_levels[spin_level_N].positions[name] — 12 fields per entry</div>
+    </div>
+  </div>
+  <div class="step-body">
+    <div class="callout" style="margin-top:0;margin-bottom:16px;">
+      Nested key path: <ic>data[`${speed}_kmph`] → swing_levels[`swing_level_${n}`] → spin_levels[`spin_level_${n}`] → positions[name]</ic>. Each leaf object has <strong>12 fields</strong>: 6 command fields sent to hardware, 4 <ic>_actual</ic> fields (display-only, include baked noise), 2 coordinate fields (<ic>X</ic>, <ic>Y</ic>) used only for distance lookup.
+    </div>
+    <div class="json-block">{
+  <span class="jk">"data"</span>: {
+    <span class="jk">"110_kmph"</span>: {
+      <span class="jk">"swing_levels"</span>: {
+        <span class="jk">"swing_level_3"</span>: {
+          <span class="jk">"spin_levels"</span>: {
+            <span class="jk">"spin_level_2"</span>: {
+              <span class="jk">"positions"</span>: {
+                <span class="jk">"centre - 0"</span>: {
+                  <span class="jk">"L_RPM"</span>:             <span class="jv">450.0</span>,  <span class="jc">// ← LEFT MOTOR — send this to hardware</span>
+                  <span class="jk">"R_RPM"</span>:             <span class="jv">390.0</span>,  <span class="jc">// ← RIGHT MOTOR — send this to hardware</span>
+                  <span class="jk">"Pan"</span>:               <span class="jv">460.0</span>,  <span class="jc">// ← HORIZONTAL AIM — send this to hardware</span>
+                  <span class="jk">"Pan_actual"</span>:        <span class="jv">460.3</span>,  <span class="jc">// ← display on screen only (has noise)</span>
+                  <span class="jk">"Tilt"</span>:              <span class="jv">600.0</span>,  <span class="jc">// ← PITCH ANGLE — send this to hardware</span>
+                  <span class="jk">"Tilt_actual"</span>:       <span class="jv">599.6</span>,  <span class="jc">// ← display on screen only (has noise)</span>
+                  <span class="jk">"Left_Tilt"</span>:         <span class="jv">700.0</span>,  <span class="jc">// ← LEFT WHEEL ANGLE — send this to hardware</span>
+                  <span class="jk">"Left_Tilt_Actual"</span>:  <span class="jv">700.0</span>,  <span class="jc">// ← display only (same — no noise on wheel tilt)</span>
+                  <span class="jk">"Right_Tilt"</span>:        <span class="jv">300.0</span>,  <span class="jc">// ← RIGHT WHEEL ANGLE — send this to hardware</span>
+                  <span class="jk">"Right_Tilt_Actual"</span>: <span class="jv">300.0</span>,  <span class="jc">// ← display only</span>
+                  <span class="jk">"X"</span>:                 <span class="jv">150</span>,    <span class="jc">// ← anchor X (used only for distance lookup)</span>
+                  <span class="jk">"Y"</span>:                 <span class="jv">40</span>     <span class="jc">// ← anchor Y (used only for distance lookup)</span>
+                },
+                <span class="jk">"top- 1"</span>:           <span class="jc">{ /* X=150 Y=8  — the short / bouncer anchor */ },</span>
+                <span class="jk">"left - 2"</span>:         <span class="jc">{ /* X=0   Y=40 — wide leg side anchor     */ },</span>
+                <span class="jk">"right - 3"</span>:        <span class="jc">{ /* X=300 Y=40 — wide off side anchor     */ },</span>
+                <span class="jk">"bottom - 4"</span>:       <span class="jc">{ /* X=150 Y=75 — full/yorker anchor       */ },</span>
+                <span class="jk">"top-mid-centre-5"</span>: <span class="jc">{ /* X=150 Y=25 — 3.1 m length anchor      */ },</span>
+                <span class="jk">"top-mid-left-6"</span>:   <span class="jc">{ /* X=0   Y=25                             */ },</span>
+                <span class="jk">"top-mid-right-7"</span>:  <span class="jc">{ /* X=300 Y=25                             */ }</span>
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</div>
+  </div>
+</div>
+
+<!-- arrow -->
+<div class="big-arrow">
+  <svg width="4" height="36" viewBox="0 0 4 36"><rect x="0" y="0" width="4" height="36" fill="#000"/></svg>
+  <svg width="40" height="20" viewBox="0 0 40 20"><polygon points="0,0 20,20 40,0" fill="#000"/></svg>
+</div>
+
+<!-- ════════════════════════════════════════════
+     STEP 5 — OUTPUT
+════════════════════════════════════════════ -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">5</div>
+    <div>
+      <div class="step-title">Return Value — machineConfig per ball</div>
+      <div class="step-subtitle">balls[i].machineConfig — fields sent to hardware controller</div>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <div class="callout" style="margin-top:0;margin-bottom:20px;">
+      <strong>Contract:</strong> Read <ic>pan</ic>, <ic>tilt</ic>, <ic>leftTilt</ic>, <ic>rightTilt</ic>, <ic>leftRPM</ic>, <ic>rightRPM</ic> → write to hardware. <strong>Never</strong> write <ic>*Actual</ic> fields to hardware — they carry <ic>np.random.seed(42)</ic> baked noise from generation time and are UI-only. <ic>matchType</ic> tells the caller whether values came from an exact anchor or weighted interpolation.
+    </div>
+
+    <div class="out-row">
+      <div class="out-name">pan</div>
+      <div class="out-desc"><ic>SAFETY_RANGES</ic>: [50, 900]. Horizontal servo position. Formula: <ic>baseline_pan + pan_delta[pos] − s_sign × swing_pan[|swing|] + group.pan_offset</ic>. Swing and X-axis anchor delta are the two main contributors.</div>
+      <div class="out-badge hw">SEND TO HW</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">panActual</div>
+      <div class="out-desc"><ic>Pan + np.random.uniform(−1.85, +1.85)</ic> — baked at generation time with <ic>seed(42)</ic>. Deterministic per combination. Read-only field for UI display / analytics.</div>
+      <div class="out-badge dp">DISPLAY ONLY</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">tilt</div>
+      <div class="out-desc"><ic>SAFETY_RANGES</ic>: [50, 950]. Launch angle servo. <strong>Lower value = shorter pitch (bouncer). Higher value = fuller delivery (yorker).</strong> Formula: <ic>baseline_tilt[speed] + tilt_delta[pos] + swing_tilt[|swing|] + group.tilt_offset [+ short_pitch_tilt_extra if Y&gt;45]</ic>.</div>
+      <div class="out-badge hw">SEND TO HW</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">tiltActual</div>
+      <div class="out-desc"><ic>Tilt + np.random.uniform(−0.71, +0.71)</ic> — same seed sequence as panActual. Display-only. Do not write to hardware.</div>
+      <div class="out-badge dp">DISPLAY ONLY</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">leftTilt</div>
+      <div class="out-desc"><ic>SAFETY_RANGES</ic>: [100, 950]. Left wheel tilt servo. Formula: <ic>baseline_lr + group.lr_offset + p_sign × spin_lr_tilt[|spin|]</ic>. Swing has zero effect. At <ic>spin=0</ic>: <ic>leftTilt === rightTilt === baseline_lr + offset</ic>.</div>
+      <div class="out-badge hw">SEND TO HW</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">rightTilt</div>
+      <div class="out-desc"><ic>SAFETY_RANGES</ic>: [100, 950]. Right wheel tilt servo. Formula: <ic>baseline_lr + group.lr_offset − p_sign × spin_lr_tilt[|spin|]</ic>. Always antisymmetric with <ic>leftTilt</ic> around the baseline.</div>
+      <div class="out-badge hw">SEND TO HW</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">leftRPM</div>
+      <div class="out-desc"><ic>SAFETY_RANGES</ic>: [150, 700]. Left motor speed. Formula: <ic>base_rpm + (swing × 20) + speed_tweak</ic>. Positive swing → higher leftRPM. Spin has zero RPM effect.</div>
+      <div class="out-badge hw">SEND TO HW</div>
+    </div>
+    <div class="out-row">
+      <div class="out-name">rightRPM</div>
+      <div class="out-desc"><ic>SAFETY_RANGES</ic>: [150, 700]. Right motor speed. Formula: <ic>base_rpm − (swing × 20) + speed_tweak</ic>. Antisymmetric with <ic>leftRPM</ic>. At <ic>swing=0</ic>: <ic>leftRPM === rightRPM</ic>.</div>
+      <div class="out-badge hw">SEND TO HW</div>
+    </div>
+
+    <div style="margin-top:24px;">
+      <div class="section-label" style="margin-bottom:12px;">getSessionConfig() return type — SessionConfig object</div>
+      <div class="json-block">{
+  <span class="jk">"sessionId"</span>:   <span class="jv">"ses_1735000000000_a3f2b1c0"</span>,
+  <span class="jk">"seed"</span>:        <span class="jv">2748829632</span>,     <span class="jc">// save this to replay the exact session later</span>
+  <span class="jk">"isRandom"</span>:    <span class="jv">true</span>,
+  <span class="jk">"randomLevel"</span>: <span class="jv">2</span>,
+  <span class="jk">"totalBalls"</span>:  <span class="jv">135</span>,
+  <span class="jk">"overs"</span>:       <span class="jv">23</span>,
+  <span class="jk">"balls"</span>: [
+    {
+      <span class="jk">"ballIndex"</span>:   <span class="jv">1</span>,
+      <span class="jk">"overNum"</span>:     <span class="jv">1</span>,
+      <span class="jk">"ballInOver"</span>:  <span class="jv">1</span>,
+      <span class="jk">"ballType"</span>:    <span class="jv">"default"</span>,   <span class="jc">// or "length_shift", "opp_turn_heavy_swing" …</span>
+      <span class="jk">"isVariation"</span>: <span class="jv">false</span>,        <span class="jc">// true = this ball was deliberately drifted</span>
+      <span class="jk">"params"</span>: {
+        <span class="jk">"speed"</span>: <span class="jv">110</span>, <span class="jk">"x"</span>: <span class="jv">150</span>, <span class="jk">"y"</span>: <span class="jv">40</span>, <span class="jk">"swing"</span>: <span class="jv">3</span>, <span class="jk">"spin"</span>: <span class="jv">2</span>
+      },
+      <span class="jk">"machineConfig"</span>: {
+        <span class="jk">"pan"</span>:        <span class="jv">460</span>,  <span class="jk">"panActual"</span>:       <span class="jv">460.3</span>,
+        <span class="jk">"tilt"</span>:       <span class="jv">600</span>,  <span class="jk">"tiltActual"</span>:      <span class="jv">599.6</span>,
+        <span class="jk">"leftTilt"</span>:   <span class="jv">700</span>,  <span class="jk">"leftTiltActual"</span>:  <span class="jv">700</span>,
+        <span class="jk">"rightTilt"</span>:  <span class="jv">300</span>,  <span class="jk">"rightTiltActual"</span>: <span class="jv">300</span>,
+        <span class="jk">"leftRPM"</span>:    <span class="jv">450</span>,
+        <span class="jk">"rightRPM"</span>:   <span class="jv">390</span>
+      },
+      <span class="jk">"matchType"</span>:  <span class="jv">"exact"</span>   <span class="jc">// or "interpolated" if no anchor was close enough</span>
+    },
+    <span class="jc">// … 134 more balls …</span>
+  ]
+}</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .flow -->
+
+<div style="text-align:center;font-size:14px;color:#555;margin-top:48px;font-family:Georgia,serif;font-style:italic;">
+  Bowling Machine Controller · Call Flow · BowlingMachineController.js + lane1main.py
+</div>
+
+</body>
+</html>
