@@ -360,13 +360,47 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         'top-mid-centre-5', 'top-mid-left-6', 'top-mid-right-7'
     ]
 
-    # NEW MACHINE (measured): pan 50 (left edge) - 900 (right edge), tilt 50 (60 kph good length) - 950 safety limit (10 m at 110 kph measured 850),
-    # L/R tilt 100-950 (straight-ball base 500, 600 at 60/70 kph; only spin moves it). RPM limit unchanged.
+    # Absolute hardware limits — applied to pan, rpm, and as final fallback for L/R tilt.
+    # Tilt is now clamped per-speed via TILT_LIMITS below.
     SAFETY_RANGES = {
         'rpm': {'min': 150, 'max': 700},
         'pan': {'min': 50, 'max': 900},
-        'tilt': {'min': 50, 'max': 950},
+        'tilt': {'min': 50, 'max': 950},       # kept for metadata; per-speed clamp takes precedence
         'left_right_tilt': {'min': 100, 'max': 950}
+    }
+
+    # Per-speed tilt clamps — observed 24-Dec-2026 (Raghavendra / Koustav).
+    # Higher tilt value = shorter pitch (bouncer). Lower = fuller delivery (yorker).
+    # 'max' = observed tilt at shortest pitching position (bottom, ~10 m at 60 km/h, ~9 m at 120+).
+    # 'min' = minimum tilt limit at fullest delivery (top pitching).
+    TILT_LIMITS = {
+        60:  {'min': 50,  'max': 800},
+        70:  {'min': 50,  'max': 950},
+        80:  {'min': 50,  'max': 950},
+        90:  {'min': 100, 'max': 950},
+        100: {'min': 200, 'max': 950},
+        110: {'min': 350, 'max': 950},
+        120: {'min': 500, 'max': 950},
+        130: {'min': 600, 'max': 950},
+        140: {'min': 670, 'max': 950},
+        150: {'min': 700, 'max': 950},
+    }
+
+    # Per-speed L/R tilt bounds for the neutral (zero-spin) baseline.
+    # 'min' = observed L/R at shortest pitching (bottom).
+    # 'max' = observed L/R at fullest delivery (top).
+    # When M tilt hits its per-speed ceiling the neutral L/R is also pulled to 'min'.
+    LR_TILT_LIMITS = {
+        60:  {'min': 500, 'max': 650},
+        70:  {'min': 500, 'max': 650},
+        80:  {'min': 400, 'max': 500},
+        90:  {'min': 400, 'max': 500},
+        100: {'min': 350, 'max': 500},
+        110: {'min': 350, 'max': 500},
+        120: {'min': 350, 'max': 500},
+        130: {'min': 350, 'max': 500},
+        140: {'min': 350, 'max': 500},
+        150: {'min': 350, 'max': 500},
     }
 
     # Spin ON. With spin off (False) every spin level produces the spin-0 settings and L/R tilt never moves.
@@ -582,32 +616,46 @@ def generate_minimal_bowling_dataset_with_rpm_map(
         if coords['y'] > 45:
             final_tilt += gp.get('short_pitch_tilt_extra', 0)
 
-        # L/R tilt: lr_tilt_offset shifts baseline; spin separates the wheels (signed).
-        # Negative spin: Left down, Right up. Positive spin: Left up, Right down.
-        spin_lr = lv(gp['spin_lr_tilt'], spin_level)
-        final_left_tilt  = c['Left_Tilt']  + gp['lr_tilt_offset'] + p_sign * spin_lr
-        final_right_tilt = c['Right_Tilt'] + gp['lr_tilt_offset'] - p_sign * spin_lr
+        # Pan clamp (global hardware limit)
+        final_pan = clamp(final_pan, 'pan')
 
-        # RPM: swing splits the wheels (positive swing: Left up, Right down), average stays at base.
-        # Spin has no RPM effect — only L/R tilt changes with spin.
-        swing_rpm = swing_level * SWING_RPM_PER_LEVEL
-        left_rpm = base_rpm + swing_rpm
-        right_rpm = base_rpm - swing_rpm
+        # Per-speed tilt clamp — replaces the global 'tilt' clamp
+        tl = TILT_LIMITS[speed]
+        final_tilt = max(tl['min'], min(tl['max'], final_tilt))
+
+        # L/R tilt: neutral baseline clamped to per-speed LR_TILT_LIMITS.
+        # When M tilt is at its per-speed ceiling (shortest delivery), neutral L/R is also
+        # pulled down to its observed minimum to reinforce the short-pitch effect.
+        # Spin separation is applied on top of the clamped neutral; global hardware limits
+        # (100–950) are the absolute fallback.
+        lr_lim = LR_TILT_LIMITS[speed]
+        at_tilt_ceiling = (final_tilt >= tl['max'])
+        lr_neutral_max = lr_lim['min'] if at_tilt_ceiling else lr_lim['max']
+        neutral_lr = max(lr_lim['min'], min(lr_neutral_max,
+                         c['Left_Tilt'] + gp['lr_tilt_offset']))
+        spin_lr = lv(gp['spin_lr_tilt'], spin_level)
+        final_left_tilt  = clamp(neutral_lr + p_sign * spin_lr, 'left_right_tilt')
+        final_right_tilt = clamp(neutral_lr - p_sign * spin_lr, 'left_right_tilt')
+
+        # RPM: swing splits the wheels (positive swing → Left up, Right down).
+        # Flat adjustments applied to both wheels equally:
+        #   +10 RPM when spin is active (extra wheel energy for side-spin)
+        #   -10 RPM when swing is active (compensates energy cost of swing gap)
+        swing_rpm        = swing_level * SWING_RPM_PER_LEVEL
+        spin_rpm_boost   =  10 if spin_level  != 0 else 0
+        swing_rpm_deduct = -10 if swing_level != 0 else 0
+        left_rpm  = base_rpm + swing_rpm + spin_rpm_boost + swing_rpm_deduct
+        right_rpm = base_rpm - swing_rpm + spin_rpm_boost + swing_rpm_deduct
 
         # Speed correction: per-level RPM offset added equally to both wheels to compensate
         # for the speed creep caused by the growing L/R RPM gap at higher swing levels.
         if swing_level != 0:
             st = gp.get('swing_speed_tweak', {})
             speed_tweak = st.get(abs(swing_level), st.get(str(abs(swing_level)), 0))
-            left_rpm += speed_tweak
+            left_rpm  += speed_tweak
             right_rpm += speed_tweak
 
-        # clamps
-        final_pan = clamp(final_pan, 'pan')
-        final_tilt = clamp(final_tilt, 'tilt')
-        final_left_tilt = clamp(final_left_tilt, 'left_right_tilt')
-        final_right_tilt = clamp(final_right_tilt, 'left_right_tilt')
-        final_left_rpm = clamp(left_rpm, 'rpm')
+        final_left_rpm  = clamp(left_rpm,  'rpm')
         final_right_rpm = clamp(right_rpm, 'rpm')
 
         return {
@@ -665,10 +713,14 @@ def generate_minimal_bowling_dataset_with_rpm_map(
     minimal_json_data = {
         'generation_metadata': {
             'generated_timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            'generator_version': 'v8-full-group-calibration',
+            'generator_version': 'v9-per-speed-clamps',
             'total_combinations': total_combinations,
             'safety_ranges': SAFETY_RANGES,
+            'tilt_limits_per_speed': {str(k): v for k, v in TILT_LIMITS.items()},
+            'lr_tilt_limits_per_speed': {str(k): v for k, v in LR_TILT_LIMITS.items()},
             'spin_enabled': SPIN_ENABLED,
+            'spin_rpm_boost': 10,
+            'swing_rpm_deduct': -10,
             'swing_rpm_per_level': SWING_RPM_PER_LEVEL,
             'speed_groups': speed_groups_serializable,
         },

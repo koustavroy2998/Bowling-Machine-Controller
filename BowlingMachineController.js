@@ -34,6 +34,38 @@ class BowlingMachineController {
       wideLine: { RHB: { min: 60, max: 160 }, LHB: { min: 140, max: 260 } },
     };
 
+    // Per-speed pitching limits — observed 24-Dec-2026 (Raghavendra / Koustav).
+    // Common across all lanes; enforced at runtime on every value before hardware output.
+    // Higher tilt value = shorter pitch (bouncer). Lower = fuller delivery (yorker).
+    this.pitchingLimits = {
+      tilt: {
+        60:  { min: 50,  max: 800 },
+        70:  { min: 50,  max: 950 },
+        80:  { min: 50,  max: 950 },
+        90:  { min: 100, max: 950 },
+        100: { min: 200, max: 950 },
+        110: { min: 350, max: 950 },
+        120: { min: 500, max: 950 },
+        130: { min: 600, max: 950 },
+        140: { min: 670, max: 950 },
+        150: { min: 700, max: 950 },
+      },
+      // Neutral (zero-spin) L/R tilt bounds. min = observed at shortest pitch, max = at fullest delivery.
+      // When M tilt reaches per-speed ceiling, L/R is also pulled to min to reinforce short-pitch effect.
+      lrTilt: {
+        60:  { min: 500, max: 650 },
+        70:  { min: 500, max: 650 },
+        80:  { min: 400, max: 500 },
+        90:  { min: 400, max: 500 },
+        100: { min: 350, max: 500 },
+        110: { min: 350, max: 500 },
+        120: { min: 350, max: 500 },
+        130: { min: 350, max: 500 },
+        140: { min: 350, max: 500 },
+        150: { min: 350, max: 500 },
+      },
+    };
+
     this.speedGroups = [
       {
         name: 'G1_60_70', speeds: new Set([60, 70]),
@@ -616,7 +648,8 @@ class BowlingMachineController {
     };
 
     const PAN_MIN = this.safety.pan.min, PAN_MAX = this.safety.pan.max;
-    const TLT_MIN = this.safety.tilt.min, TLT_MAX = this.safety.tilt.max;
+    const tltLim = this.pitchingLimits.tilt[ballSpeed] ?? this.safety.tilt;
+    const TLT_MIN = tltLim.min, TLT_MAX = tltLim.max;
     const LRT_MIN = this.safety.leftRightTilt.min, LRT_MAX = this.safety.leftRightTilt.max;
     // Resolve speed-specific (or default) drift ranges
     const tltR = this._getCalRange('tiltDrift', ballSpeed, level);
@@ -703,12 +736,12 @@ class BowlingMachineController {
         machineSettings: {
           pan: this.clampRange('pan', this.round1(closestPosition.data.Pan)),
           panActual: this.clampRange('pan', this.round1(closestPosition.data.Pan_actual)),
-          tilt: this.clampRange('tilt', Math.round(closestPosition.data.Tilt)),
-          tiltActual: this.clampRange('tilt', Math.round(closestPosition.data.Tilt_actual)),
-          leftTilt: this.clampLRTilt(Math.round(closestPosition.data.Left_Tilt)),
-          leftTiltActual: this.clampLRTilt(Math.round(closestPosition.data.Left_Tilt)),
-          rightTilt: this.clampLRTilt(Math.round(closestPosition.data.Right_Tilt)),
-          rightTiltActual: this.clampLRTilt(Math.round(closestPosition.data.Right_Tilt)),
+          tilt: this.clampTiltForSpeed(Math.round(closestPosition.data.Tilt), speed),
+          tiltActual: this.clampTiltForSpeed(Math.round(closestPosition.data.Tilt_actual), speed),
+          leftTilt: this.clampLRTiltForSpeed(Math.round(closestPosition.data.Left_Tilt), Math.round(closestPosition.data.Tilt), speed),
+          leftTiltActual: this.clampLRTiltForSpeed(Math.round(closestPosition.data.Left_Tilt), Math.round(closestPosition.data.Tilt), speed),
+          rightTilt: this.clampLRTiltForSpeed(Math.round(closestPosition.data.Right_Tilt), Math.round(closestPosition.data.Tilt), speed),
+          rightTiltActual: this.clampLRTiltForSpeed(Math.round(closestPosition.data.Right_Tilt), Math.round(closestPosition.data.Tilt), speed),
           leftRPM: lRPM, rightRPM: rRPM,
         },
         matchType: 'exact', referencePoint: closestPosition.name,
@@ -736,6 +769,19 @@ class BowlingMachineController {
   round1(n) { return Math.round(n * 10) / 10; }
   clampRange(key, v) { const r = this.safety[key]; return Math.max(r.min, Math.min(r.max, v)); }
   clampLRTilt(v) { const r = this.safety.leftRightTilt; return Math.max(r.min, Math.min(r.max, v)); }
+  clampTiltForSpeed(tilt, speed) {
+    const lim = this.pitchingLimits.tilt[speed] ?? this.safety.tilt;
+    return Math.max(lim.min, Math.min(lim.max, tilt));
+  }
+  clampLRTiltForSpeed(lrTilt, currentTilt, speed) {
+    const tl = this.pitchingLimits.tilt[speed] ?? this.safety.tilt;
+    const lr = this.pitchingLimits.lrTilt[speed];
+    if (!lr) return this.clampLRTilt(lrTilt);
+    const atCeiling = currentTilt >= tl.max;
+    const lrMax = atCeiling ? lr.min : lr.max;
+    const clamped = Math.max(lr.min, Math.min(lrMax, lrTilt));
+    return Math.max(this.safety.leftRightTilt.min, Math.min(this.safety.leftRightTilt.max, clamped));
+  }
   det3(a, b, c, d, e, f, g, h, i) { return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g); }
 
   solvePlaneWeighted(points) {
@@ -843,8 +889,8 @@ class BowlingMachineController {
       const correction = (gp.midRangeTiltCorrection || 0) * (tY - 25) * (40 - tY) / 56.25;
       tiltBase += correction;
     }
-    panBase = this.clampRange('pan', this.round1(panBase)); tiltBase = this.clampRange('tilt', Math.round(tiltBase));
-    const result = { pan: panBase, panActual: panBase, tilt: tiltBase, tiltActual: tiltBase, leftTilt: Math.round(this.clampLRTilt(cL)), leftTiltActual: Math.round(this.clampLRTilt(cL)), rightTilt: Math.round(this.clampLRTilt(cR)), rightTiltActual: Math.round(this.clampLRTilt(cR)), leftRPM: adjL, rightRPM: adjR, usedPoints: best.length, accuracy: this.calculateAccuracyScore(best, tX, tY), confidence: this.calculateConfidenceScore(best, tol), avgDistance: best.reduce((s, p) => s + p.distance, 0) / best.length };
+    panBase = this.clampRange('pan', this.round1(panBase)); tiltBase = this.clampTiltForSpeed(Math.round(tiltBase), speed);
+    const result = { pan: panBase, panActual: panBase, tilt: tiltBase, tiltActual: tiltBase, leftTilt: Math.round(this.clampLRTiltForSpeed(cL, tiltBase, speed)), leftTiltActual: Math.round(this.clampLRTiltForSpeed(cL, tiltBase, speed)), rightTilt: Math.round(this.clampLRTiltForSpeed(cR, tiltBase, speed)), rightTiltActual: Math.round(this.clampLRTiltForSpeed(cR, tiltBase, speed)), leftRPM: adjL, rightRPM: adjR, usedPoints: best.length, accuracy: this.calculateAccuracyScore(best, tX, tY), confidence: this.calculateConfidenceScore(best, tol), avgDistance: best.reduce((s, p) => s + p.distance, 0) / best.length };
     this.setCachedResult(ck, result); return result;
   }
 
