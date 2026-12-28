@@ -15,7 +15,7 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 1300px;
             margin: 0 auto;
             background: white;
             border-radius: 15px;
@@ -635,6 +635,340 @@
         }
         .delta-badge.pos { color: #15803d; }
         .delta-badge.neg { color: #b91c1c; }
+
+        /* ── Layout ──────────────────────────────────────────────────────── */
+        .controls-section {
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            border-left: 5px solid #4CAF50;
+        }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+            margin-bottom: 12px;
+        }
+        .ctrl-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 120px;
+        }
+        .ctrl-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #4a5568;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .ctrl-group input, .ctrl-group select {
+            padding: 8px 10px;
+            font-size: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 7px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .ctrl-group.wide { min-width: 160px; }
+        .presets-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .presets-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .get-config-btn {
+            padding: 9px 20px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: auto;
+            margin-left: auto;
+        }
+        .get-config-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(76,175,80,0.35); }
+
+        /* ── Main panel: config output + pitch map ──────────────────────── */
+        .main-panel {
+            display: flex;
+            gap: 22px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        /* ── Config output panel (left) ─────────────────────────────────── */
+        .config-panel {
+            flex: 1;
+            min-width: 260px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+        .config-panel-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #374151;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .cfg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .cfg-card {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+        }
+        .cfg-card-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+        .cfg-card-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1;
+        }
+        .cfg-card-value.pan-val  { color: #3730a3; }
+        .cfg-card-value.tilt-val { color: #15803d; }
+        .cfg-card-value.lr-val   { color: #0369a1; }
+        .cfg-card-value.rpm-val  { color: #9333ea; }
+        .cfg-meta {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.6;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+        .cfg-meta strong { color: #374151; }
+        .cfg-meta .zone-badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+        .cfg-placeholder {
+            color: #9ca3af;
+            font-style: italic;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .cfg-error {
+            background: #fff1f2;
+            border-radius: 8px;
+            padding: 12px;
+            color: #be123c;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ── Pitch Map ─────────────────────────────────────────────────── */
+        .pitch-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .pitch-layout-left { flex: 1; min-width: 0; }
+        .pitch-map-widget {
+            flex-shrink: 0;
+            width: 270px;
+            user-select: none;
+            font-family: inherit;
+        }
+        .pitch-col-headers {
+            display: flex;
+            padding: 0 0 6px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+        .pitch-col-headers .pch-off  { flex: 1; text-align: left;   padding-left: 4px; }
+        .pitch-col-headers .pch-mid  { flex: 1; text-align: center;  color: #374151; font-weight: 800; }
+        .pitch-col-headers .pch-leg  { flex: 1; text-align: right;  padding-right: 4px; }
+        .pitch-frame {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            border: 2px solid #c8c0b0;
+            background: #888;
+        }
+        .pitch-map {
+            position: relative;
+            width: 100%;
+            height: 540px;   /* 10 bands × 54px */
+            cursor: crosshair;
+            overflow: hidden;
+        }
+        .pm-band {
+            position: absolute;
+            left: 0; right: 0;
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .pm-label {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .pm-label.dark  { color: rgba(30,25,15,0.80); }
+        .pm-label.light { color: rgba(240,235,220,0.90); text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+        .pm-inline-col {
+            position: absolute;
+            top: 0; bottom: 0;
+            left: 36%; right: 36%;
+            background: rgba(40,55,25,0.30);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .pm-stumps {
+            position: absolute;
+            top: 8px;
+            left: 36%;
+            right: 36%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .pm-stump {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.88);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        /* Target bracket — 50 cm × 50 cm selection indicator */
+        .pm-bracket-wrap {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 8;
+            transition: left 0.08s ease, top 0.08s ease;
+        }
+        .pm-bracket-wrap .bc {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: white;
+            border-style: solid;
+        }
+        .pm-bracket-wrap .bc-tl { top: 0; left: 0;  border-width: 2.5px 0 0 2.5px; border-radius: 2px 0 0 0; }
+        .pm-bracket-wrap .bc-tr { top: 0; right: 0; border-width: 2.5px 2.5px 0 0; border-radius: 0 2px 0 0; }
+        .pm-bracket-wrap .bc-bl { bottom: 0; left: 0;  border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 2px; }
+        .pm-bracket-wrap .bc-br { bottom: 0; right: 0; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 2px 0; }
+        /* Dashed metre-reference lines */
+        .pm-metre-line {
+            position: absolute;
+            left: 0; right: 0;
+            height: 0;
+            border-top: 1px dashed rgba(200, 200, 200, 0.55);
+            pointer-events: none;
+            z-index: 7;
+        }
+        .pm-metre-line span {
+            position: absolute;
+            left: 5px;
+            bottom: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.42);
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+        /* Crease line and wide lines */
+        .pm-crease {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.78);
+            pointer-events: none;
+            z-index: 9;
+        }
+        .pm-wide {
+            position: absolute;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.50);
+            pointer-events: none;
+            z-index: 9;
+        }
+        .pm-m-label {
+            position: absolute;
+            right: 7px;
+            bottom: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.32);
+            letter-spacing: 0.05em;
+            pointer-events: none;
+        }
+        .pitch-cursor {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e53e3e;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.3), 0 1px 6px rgba(0,0,0,0.5);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+        }
+        .pitch-coords-display {
+            margin-top: 6px;
+            text-align: center;
+            font-size: 11px;
+            color: #4b5563;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        @media (max-width: 720px) {
+            .pitch-layout { flex-direction: column; }
+            .pitch-map-widget { width: 100%; max-width: 320px; margin: 0 auto; }
+        }
     </style>
 </head>
 <body>
@@ -655,10 +989,11 @@
             <button id="setDefaultBtn" onclick="setAsDefault()" style="margin-left:auto;padding:5px 12px;background:#4338ca;color:white;border:1px solid #818cf8;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;min-width:auto;transform:none;" title="Mark current lane as the calibration baseline for delta comparisons">Set as Default</button>
         </div>
 
-        <div class="input-section">
-            <div class="input-row">
-                <div class="input-group">
-                    <label for="speed">Speed (km/h):</label>
+        <!-- ── Controls bar ── -->
+        <div class="controls-section">
+            <div class="controls-row">
+                <div class="ctrl-group wide">
+                    <label for="speed">Speed</label>
                     <select id="speed">
                         <option value="60">60 km/h</option>
                         <option value="70">70 km/h</option>
@@ -672,72 +1007,99 @@
                         <option value="150">150 km/h</option>
                     </select>
                 </div>
-                
-                <div class="input-group">
-                    <label for="x">X Coordinate (0-300):</label>
+                <div class="ctrl-group">
+                    <label for="x">X (0–300)</label>
                     <input type="number" id="x" value="150" min="0" max="300" step="1">
                 </div>
-                
-                <div class="input-group">
-                    <label for="y">Y Coordinate (5-80):</label>
-                    <input type="number" id="y" value="40" min="8" max="75" step="1">
+                <div class="ctrl-group">
+                    <label for="y">Y (5–90)</label>
+                    <input type="number" id="y" value="40" min="5" max="90" step="1">
                 </div>
-            </div>
-
-            <div class="input-row">
-                <div class="input-group">
-                    <label for="swingLevel">Swing Level (-5 to +5):</label>
+                <div class="ctrl-group wide">
+                    <label for="swingLevel">Swing (-5 to +5)</label>
                     <select id="swingLevel">
-                        <option value="-5">-5 (Maximum Left Swing)</option>
+                        <option value="-5">-5 Max Left Swing</option>
                         <option value="-4">-4</option>
                         <option value="-3">-3</option>
                         <option value="-2">-2</option>
                         <option value="-1">-1</option>
-                        <option value="0" selected>0 (Straight Ball)</option>
+                        <option value="0" selected>0 Straight</option>
                         <option value="1">+1</option>
                         <option value="2">+2</option>
                         <option value="3">+3</option>
                         <option value="4">+4</option>
-                        <option value="5">+5 (Maximum Right Swing)</option>
+                        <option value="5">+5 Max Right Swing</option>
                     </select>
                 </div>
-                
-                <div class="input-group">
-                    <label for="spinLevel">Spin Level (-5 to +5):</label>
+                <div class="ctrl-group wide">
+                    <label for="spinLevel">Spin (-5 to +5)</label>
                     <select id="spinLevel">
-                        <option value="-5">-5 (Maximum Left Spin)</option>
+                        <option value="-5">-5 Max Left Spin</option>
                         <option value="-4">-4</option>
                         <option value="-3">-3</option>
                         <option value="-2">-2</option>
                         <option value="-1">-1</option>
-                        <option value="0" selected>0 (No Spin)</option>
+                        <option value="0" selected>0 No Spin</option>
                         <option value="1">+1</option>
                         <option value="2">+2</option>
                         <option value="3">+3</option>
                         <option value="4">+4</option>
-                        <option value="5">+5 (Maximum Right Spin)</option>
+                        <option value="5">+5 Max Right Spin</option>
                     </select>
                 </div>
+                <button class="get-config-btn" onclick="getConfig()">Get Config</button>
             </div>
-
-            <div class="preset-buttons">
-                <span style="font-weight: 600; margin-right: 10px; color: #4a5568;">Quick Presets:</span>
-                <button class="preset-btn" onclick="setPreset(150, 5)">Top</button>
-                <button class="preset-btn" onclick="setPreset(150, 25)">Top-Mid</button>
-                <button class="preset-btn" onclick="setPreset(150, 40)">Center</button>
-                <button class="preset-btn" onclick="setPreset(0, 40)">Left</button>
-                <button class="preset-btn" onclick="setPreset(300, 40)">Right</button>
-                <button class="preset-btn" onclick="setPreset(150, 80)">Bottom</button>
-            </div>
-            
-            <div class="button-group">
-                <button class="primary-btn" onclick="getConfig()">🎯 Get Configuration</button>
-                <button class="secondary-btn" onclick="showMetrics()">📊 Performance Metrics</button>
-                <button class="info-btn" onclick="showSupportedConfigs()">ℹ️ Supported Configs</button>
-                <button class="clear-btn" onclick="clearCache()">🗑️ Clear Cache</button>
+            <div class="presets-row">
+                <span class="presets-label">Presets:</span>
+                <button class="preset-btn" onclick="setPreset(150, 5)">Full Toss</button>
+                <button class="preset-btn" onclick="setPreset(150, 12)">Yorker</button>
+                <button class="preset-btn" onclick="setPreset(150, 20)">Full</button>
+                <button class="preset-btn" onclick="setPreset(150, 40)">Good Length</button>
+                <button class="preset-btn" onclick="setPreset(150, 60)">Back of Length</button>
+                <button class="preset-btn" onclick="setPreset(150, 80)">Short</button>
+                <button class="preset-btn" onclick="setPreset(60, 40)">Off Side</button>
+                <button class="preset-btn" onclick="setPreset(240, 40)">Leg Side</button>
             </div>
         </div>
-        
+
+        <!-- ── Main panel: config output left + pitch map right ── -->
+        <div class="main-panel">
+
+            <!-- Left: machine config output -->
+            <div class="config-panel" id="configPanel">
+                <div class="config-panel-title">Machine Configuration</div>
+                <div id="result">
+                    <div class="cfg-placeholder">Adjust controls or click pitch map to compute settings.</div>
+                </div>
+            </div>
+
+            <!-- Right: Pitch Map -->
+            <div class="pitch-map-widget">
+                <div class="pitch-col-headers">
+                    <span class="pch-off">OUTSIDE OFF</span>
+                    <span class="pch-mid">INLINE</span>
+                    <span class="pch-leg">OUTSIDE LEG</span>
+                </div>
+                <div class="pitch-frame">
+                    <div id="pitchMap" class="pitch-map">
+                        <div class="pm-inline-col"></div>
+                        <div class="pm-stumps">
+                            <div class="pm-stump"></div>
+                            <div class="pm-stump"></div>
+                            <div class="pm-stump"></div>
+                        </div>
+                        <div class="pm-bracket-wrap" id="pmBracket">
+                            <div class="bc bc-tl"></div><div class="bc bc-tr"></div>
+                            <div class="bc bc-bl"></div><div class="bc bc-br"></div>
+                        </div>
+                        <div id="pitchCursor" class="pitch-cursor" style="left:50%;top:50%"></div>
+                    </div>
+                </div>
+                <div class="pitch-coords-display" id="pitchCoordsDisplay">X: 150 · Y: 40 · GOOD LENGTH</div>
+            </div>
+
+        </div><!-- end main-panel -->
+
         <!-- ── Calibration & Generate ── -->
         <div class="calib-section">
             <div class="calib-header" onclick="toggleCalib()">
@@ -766,7 +1128,6 @@
             </div>
         </div>
 
-        <div id="result" class="result" style="display: none;"></div>
     </div>
 
     <!-- Apply-to-all floating bar (outside container so it's always on top) -->
@@ -779,7 +1140,7 @@
     <div id="tipPopup" role="tooltip"></div>
 
     <!-- External BowlingMachineController.js file -->
-    <script src="BowlingMachineController.js"></script>
+    <script src="BowlingMachineController.js?v=15"></script>
     
     <script>
         let bowlingController;
@@ -799,7 +1160,8 @@
         function setPreset(x, y) {
             document.getElementById('x').value = x;
             document.getElementById('y').value = y;
-            getConfig(); // Automatically get configuration when preset is selected
+            updatePitchCursor(x, y);
+            getConfig();
         }
 
         async function getConfig() {
@@ -825,277 +1187,60 @@
 
         function displayResult(result) {
             const resultDiv = document.getElementById('result');
-            let html = '<h3>🎯 Configuration Result:</h3>';
-            
+
             if (result.error) {
-                html = `<h3>❌ Configuration Error:</h3>`;
-                html += `<div style="color: #dc3545; font-weight: 600; margin-bottom: 15px;">${result.error}</div>`;
-                resultDiv.className = 'result error';
-            } else {
-                resultDiv.className = 'result';
-                
-                // Basic information
-                html += '<div class="info-grid">';
-                html += `<div class="info-item">
-                    <div class="info-label">Speed & Levels</div>
-                    <div class="info-value">${result.speed} km/h | Swing: ${result.swingLevel} | Spin: ${result.spinLevel}</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Target Coordinates</div>
-                    <div class="info-value">X: ${result.coordinates.x}, Y: ${result.coordinates.y}</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Match Type</div>
-                    <div class="info-value">
-                        <span class="status-indicator status-${result.matchType}"></span>
-                        ${result.matchType.toUpperCase()}
-                        <span class="match-type match-${result.matchType}">${result.matchType === 'exact' ? 'Perfect Match' : 'Calculated'}</span>
-                    </div>
-                </div>`;
-
-                if (result.interpolationData) {
-                    html += `<div class="info-item">
-                        <div class="info-label">Accuracy Score</div>
-                        <div class="info-value">
-                            ${result.interpolationData.accuracy}%
-                            <div class="accuracy-bar">
-                                <div class="accuracy-fill" style="width: ${result.interpolationData.accuracy}%"></div>
-                            </div>
-                        </div>
-                    </div>`;
-                } else {
-                    html += `<div class="info-item">
-                        <div class="info-label">Accuracy Score</div>
-                        <div class="info-value">
-                            ${result.accuracy || 100}%
-                            <div class="accuracy-bar">
-                                <div class="accuracy-fill" style="width: ${result.accuracy || 100}%"></div>
-                            </div>
-                        </div>
-                    </div>`;
-                }
-
-                if (result.referencePoint) {
-                    html += `<div class="info-item">
-                        <div class="info-label">Reference Point</div>
-                        <div class="info-value">${result.referencePoint}</div>
-                    </div>`;
-                }
-
-                if (result.interpolationData) {
-                    html += `<div class="info-item">
-                        <div class="info-label">Region & Points</div>
-                        <div class="info-value">${result.interpolationData.region}<br>
-                        <small>Used ${result.interpolationData.usedPoints} points, Tolerance: ${result.interpolationData.tolerance}px</small></div>
-                    </div>`;
-                }
-
-                html += '</div>';
-                
-                // Machine Settings
-                html += '<div class="settings"><h4>🔧 Machine Settings:</h4>';
-                html += '<div class="info-grid">';
-                html += `<div class="info-item">
-                    <div class="info-label">Pan</div>
-                    <div class="info-value">${result.machineSettings.pan} (Actual: ${result.machineSettings.panActual})</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Tilt</div>
-                    <div class="info-value">${result.machineSettings.tilt} (Actual: ${result.machineSettings.tiltActual})</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Left Tilt</div>
-                    <div class="info-value">${result.machineSettings.leftTilt} (Actual: ${result.machineSettings.leftTiltActual})</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Right Tilt</div>
-                    <div class="info-value">${result.machineSettings.rightTilt} (Actual: ${result.machineSettings.rightTiltActual})</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Left RPM</div>
-                    <div class="info-value">${result.machineSettings.leftRPM}</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Right RPM</div>
-                    <div class="info-value">${result.machineSettings.rightRPM}</div>
-                </div>`;
-                html += '</div></div>';
-
-                // Additional interpolation details for non-exact matches
-                if (result.interpolationData && result.interpolationData.confidence) {
-                    html += `<div style="background: #e8f4f8; padding: 15px; border-radius: 8px; margin-top: 15px;">
-                        <strong>📈 Interpolation Details:</strong><br>
-                        Confidence: ${result.interpolationData.confidence}% | 
-                        Accuracy: ${result.interpolationData.accuracy}% | 
-                        Region: ${result.interpolationData.region}
-                    </div>`;
-                }
+                resultDiv.innerHTML = `<div class="cfg-error">${result.error}</div>`;
+                return;
             }
-            
-            resultDiv.innerHTML = html;
-            resultDiv.style.display = 'block';
+
+            const ms     = result.machineSettings;
+            const coords = result.coordinates;
+            const zone   = getZoneForY(coords.y);
+
+            let metaExtras = '';
+            if (result.swingLevel !== 0) metaExtras += ` &nbsp;·&nbsp; Swing: <strong>${result.swingLevel > 0 ? '+' : ''}${result.swingLevel}</strong>`;
+            if (result.spinLevel  !== 0) metaExtras += ` &nbsp;·&nbsp; Spin: <strong>${result.spinLevel  > 0 ? '+' : ''}${result.spinLevel}</strong>`;
+
+            resultDiv.innerHTML = `
+                <div class="cfg-grid">
+                    <div class="cfg-card">
+                        <div class="cfg-card-label">Pan</div>
+                        <div class="cfg-card-value pan-val">${ms.pan}</div>
+                    </div>
+                    <div class="cfg-card">
+                        <div class="cfg-card-label">Tilt</div>
+                        <div class="cfg-card-value tilt-val">${ms.tilt}</div>
+                    </div>
+                    <div class="cfg-card">
+                        <div class="cfg-card-label">Left Tilt</div>
+                        <div class="cfg-card-value lr-val">${ms.leftTilt}</div>
+                    </div>
+                    <div class="cfg-card">
+                        <div class="cfg-card-label">Right Tilt</div>
+                        <div class="cfg-card-value lr-val">${ms.rightTilt}</div>
+                    </div>
+                    <div class="cfg-card">
+                        <div class="cfg-card-label">Left RPM</div>
+                        <div class="cfg-card-value rpm-val">${ms.leftRPM}</div>
+                    </div>
+                    <div class="cfg-card">
+                        <div class="cfg-card-label">Right RPM</div>
+                        <div class="cfg-card-value rpm-val">${ms.rightRPM}</div>
+                    </div>
+                </div>
+                <div class="cfg-meta">
+                    <strong>${result.speed} km/h</strong> &nbsp;·&nbsp; X:${coords.x} &nbsp;·&nbsp; Y:${coords.y}
+                    ${zone ? ` &nbsp;·&nbsp; <span class="zone-badge">${zone.m}m &mdash; ${zone.label}</span>` : ''}
+                    ${metaExtras}
+                </div>
+            `;
 
             if (!calibPopulatedFromData) populateCalibFromLoadedData();
         }
 
-        function showMetrics() {
-            if (!bowlingController || typeof bowlingController.getPerformanceMetrics !== 'function') {
-                showError('Performance metrics not available. Please check your BowlingMachineController.js file.');
-                return;
-            }
-
-            try {
-                const metrics = bowlingController.getPerformanceMetrics();
-                const resultDiv = document.getElementById('result');
-                
-                let html = '<h3>📊 Performance Metrics:</h3>';
-                html += '<div class="metrics">';
-                html += '<div class="info-grid">';
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Total Operations</div>
-                    <div class="info-value">${metrics.totalOperations}</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Cache Size</div>
-                    <div class="info-value">${metrics.cacheSize} entries</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Cache Hit Rate</div>
-                    <div class="info-value">${metrics.cacheHitRate}%</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Exact Match Rate</div>
-                    <div class="info-value">${metrics.exactMatchRate}%</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Cache Hits</div>
-                    <div class="info-value">${metrics.cacheHits}</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Interpolations</div>
-                    <div class="info-value">${metrics.interpolations}</div>
-                </div>`;
-
-                html += `<div class="info-item">
-                    <div class="info-label">Exact Matches</div>
-                    <div class="info-value">${metrics.exactMatches}</div>
-                </div>`;
-
-                html += '</div></div>';
-                
-                resultDiv.innerHTML = html;
-                resultDiv.className = 'result';
-                resultDiv.style.display = 'block';
-            } catch (error) {
-                console.error('Error getting metrics:', error);
-                showError('Error getting performance metrics: ' + error.message);
-            }
-        }
-
-        function showSupportedConfigs() {
-            if (!bowlingController || typeof bowlingController.getSupportedConfigurations !== 'function') {
-                showError('Supported configurations not available. Please check your BowlingMachineController.js file.');
-                return;
-            }
-
-            try {
-                const configs = bowlingController.getSupportedConfigurations();
-                const resultDiv = document.getElementById('result');
-                
-                if (configs.error) {
-                    showError(configs.error);
-                    return;
-                }
-                
-                let html = '<h3>ℹ️ Supported Configurations:</h3>';
-                html += '<div class="supported-configs">';
-                html += `<div style="margin-bottom: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
-                    <strong>📊 Dataset Information:</strong><br>
-                    Total Combinations: ${configs.totalCombinations.toLocaleString()}<br>
-                    Description: ${configs.description}
-                </div>`;
-                
-                html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 15px 0;">';
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Supported Speeds</div>
-                    <div class="info-value">${configs.speeds.join(', ')} km/h</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Swing Levels</div>
-                    <div class="info-value">${configs.swingLevels.join(', ')}</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Spin Levels</div>
-                    <div class="info-value">${configs.spinLevels.join(', ')}</div>
-                </div>`;
-                
-                html += `<div class="info-item">
-                    <div class="info-label">Positions</div>
-                    <div class="info-value">${configs.positions.length} positions</div>
-                </div>`;
-                
-                html += '</div>';
-                
-                html += `<div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
-                    <strong>Coordinate Range:</strong> X: 0-300, Y: 8-75<br>
-                    <strong>Speed Range:</strong> ${Math.min(...configs.speeds)} - ${Math.max(...configs.speeds)} km/h<br>
-                    <strong>Level Range:</strong> -5 to +5 for both Swing and Spin<br>
-                    <strong>Total Combinations:</strong> ${configs.totalCombinations.toLocaleString()} possible configurations
-                </div>`;
-                html += '</div>';
-                
-                resultDiv.innerHTML = html;
-                resultDiv.className = 'result';
-                resultDiv.style.display = 'block';
-            } catch (error) {
-                console.error('Error getting supported configs:', error);
-                showError('Error getting supported configurations: ' + error.message);
-            }
-        }
-
-        function clearCache() {
-            if (!bowlingController || typeof bowlingController.clearCache !== 'function') {
-                showError('Cache clear function not available.');
-                return;
-            }
-
-            try {
-                bowlingController.clearCache();
-                const resultDiv = document.getElementById('result');
-                resultDiv.innerHTML = '<h3>🗑️ Cache Cleared</h3><p>Performance cache has been cleared successfully. Metrics reset to zero.</p>';
-                resultDiv.className = 'result';
-                resultDiv.style.display = 'block';
-                
-                setTimeout(() => {
-                    resultDiv.style.display = 'none';
-                }, 2000);
-            } catch (error) {
-                console.error('Error clearing cache:', error);
-                showError('Error clearing cache: ' + error.message);
-            }
-        }
-
         function showError(message) {
             const resultDiv = document.getElementById('result');
-            resultDiv.innerHTML = `<h3>❌ Error:</h3><div style="color: #dc3545; font-weight: 600;">${message}</div>`;
-            resultDiv.className = 'result error';
-            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<div class="cfg-error">${message}</div>`;
         }
 
         // ── Tooltip system ───────────────────────────────────────
@@ -1129,6 +1274,159 @@
             });
         }
 
+        // ── Pitch Map ────────────────────────────────────────────────────────
+        // 9 metre bands each 54 px tall (486px total).
+        // Visual sections group same-label metres so 2m sections are double height.
+        const PITCH_H_PX    = 540;
+        const ONE_METRE_PX  = 54;   // 54 px per metre
+
+        // One entry per real metre: maps metre → Y anchor value used by the machine
+        // Metre 10 (Y=90) maps to nearest anchor Y=80 in the controller
+        const METRE_BANDS = [
+            { m:  1, y:  5 }, { m: 2, y: 12 }, { m: 3, y: 20 },
+            { m:  4, y: 32 }, { m: 5, y: 40 }, { m: 6, y: 52 },
+            { m:  7, y: 60 }, { m: 8, y: 70 }, { m: 9, y: 80 },
+            { m: 10, y: 90 },
+        ];
+
+        // Visual coloured sections — Full Toss and Yorker are 1m; rest are 2m each
+        const PITCH_SECTIONS = [
+            { label: 'FULL TOSS',      bg: '#b8603a', dark: false, startM:  1, spanM: 1 },
+            { label: 'YORKER',         bg: '#c08840', dark: false, startM:  2, spanM: 1 },
+            { label: 'HALF VOLLEY',    bg: '#9aaa48', dark: true,  startM:  3, spanM: 2 },
+            { label: 'GOOD LENGTH',    bg: '#508870', dark: true,  startM:  5, spanM: 2 },
+            { label: 'BACK OF LENGTH', bg: '#487898', dark: false, startM:  7, spanM: 2 },
+            { label: 'SHORT',          bg: '#384e68', dark: false, startM:  9, spanM: 2 },
+        ];
+
+        function _bandIdxForY(y) {
+            let best = 0;
+            METRE_BANDS.forEach((b, i) => {
+                if (Math.abs(b.y - y) < Math.abs(METRE_BANDS[best].y - y)) best = i;
+            });
+            return best;
+        }
+
+        function getZoneForY(y) {
+            const idx     = _bandIdxForY(y);
+            const band    = METRE_BANDS[idx];
+            const section = PITCH_SECTIONS.find(s => band.m >= s.startM && band.m < s.startM + s.spanM);
+            return { m: band.m, y: band.y, label: section?.label ?? '' };
+        }
+
+        function initPitchMap() {
+            const map       = document.getElementById('pitchMap');
+            const inlineCol = map.querySelector('.pm-inline-col');
+
+            // Draw proportional colour sections (1m = 54px, 2m = 108px)
+            let topPx = 0;
+            PITCH_SECTIONS.forEach(section => {
+                const hPx  = section.spanM * ONE_METRE_PX;
+                const band = document.createElement('div');
+                band.className = 'pm-band';
+                band.style.cssText = `top:${topPx}px;height:${hPx}px;background:${section.bg};`;
+                const lbl = document.createElement('span');
+                lbl.className = 'pm-label ' + (section.dark ? 'dark' : 'light');
+                lbl.textContent = section.label;
+                band.appendChild(lbl);
+                const mLbl = document.createElement('span');
+                mLbl.className = 'pm-m-label';
+                mLbl.textContent = section.spanM + 'm';
+                band.appendChild(mLbl);
+                map.insertBefore(band, inlineCol);
+                topPx += hPx;
+            });
+
+            // Dashed grey reference line at every 1m boundary, labelled with metre distance
+            for (let m = 1; m < 10; m++) {
+                const line = document.createElement('div');
+                line.className = 'pm-metre-line';
+                line.style.top = (m * ONE_METRE_PX) + 'px';
+                const lbl = document.createElement('span');
+                lbl.textContent = m + 'm';
+                line.appendChild(lbl);
+                map.appendChild(line);
+            }
+
+            // Crease line — halfway through Yorker (1m + 0.5m = 1.5 × 54px = 81px from top)
+            const creasePx = Math.round(1.5 * ONE_METRE_PX);
+            const crease = document.createElement('div');
+            crease.className = 'pm-crease';
+            crease.style.top = creasePx + 'px';
+            map.appendChild(crease);
+
+            // Wide lines — run from crease to bottom of map
+            [15, 85].forEach(pct => {
+                const wide = document.createElement('div');
+                wide.className = 'pm-wide';
+                wide.style.left = pct + '%';
+                wide.style.top  = creasePx + 'px';
+                map.appendChild(wide);
+            });
+
+            // Free-movement drag / click
+            let dragging = false;
+            const setFromEvent = (e) => {
+                const rect    = map.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const xPct    = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const yPct    = Math.max(0, Math.min(1, (clientY - rect.top)  / rect.height));
+
+                const newX    = Math.round(xPct * 300);
+                const bandIdx = Math.min(METRE_BANDS.length - 1, Math.floor(yPct * METRE_BANDS.length));
+                const newY    = METRE_BANDS[bandIdx].y;
+
+                document.getElementById('x').value = newX;
+                document.getElementById('y').value = newY;
+                // Cursor follows exact drag position; Y input snaps to nearest anchor
+                _placeCursor(xPct * 100, yPct * 100, bandIdx);
+
+                clearTimeout(window._pitchConfigTimeout);
+                window._pitchConfigTimeout = setTimeout(getConfig, 300);
+            };
+
+            map.addEventListener('mousedown',  (e) => { dragging = true; setFromEvent(e); e.preventDefault(); });
+            map.addEventListener('touchstart', (e) => { dragging = true; setFromEvent(e); e.preventDefault(); }, { passive: false });
+            document.addEventListener('mousemove',  (e) => { if (dragging) setFromEvent(e); });
+            document.addEventListener('touchmove',  (e) => { if (dragging) setFromEvent(e); }, { passive: false });
+            document.addEventListener('mouseup',  () => { dragging = false; });
+            document.addEventListener('touchend', () => { dragging = false; });
+
+            updatePitchCursor(
+                parseInt(document.getElementById('x').value) || 150,
+                parseInt(document.getElementById('y').value) || 40
+            );
+        }
+
+        // Place cursor + bracket at an exact percentage position and update coords display
+        function _placeCursor(xPct, yPct, bandIdx) {
+            const cursor  = document.getElementById('pitchCursor');
+            const bracket = document.getElementById('pmBracket');
+            const display = document.getElementById('pitchCoordsDisplay');
+            if (!cursor) return;
+
+            cursor.style.left  = xPct + '%';
+            cursor.style.top   = yPct + '%';
+            if (bracket) { bracket.style.left = xPct + '%'; bracket.style.top = yPct + '%'; }
+
+            if (display) {
+                const zone = METRE_BANDS[bandIdx];
+                const sec  = PITCH_SECTIONS.find(s => zone.m >= s.startM && zone.m < s.startM + s.spanM);
+                const x    = Math.round((xPct / 100) * 300);
+                display.innerHTML = `X:&nbsp;${x} &nbsp;·&nbsp; Y:&nbsp;${zone.y} &nbsp;·&nbsp; ${zone.m}m &nbsp;—&nbsp; ${sec?.label ?? ''}`;
+            }
+        }
+
+        // Called from presets / input fields: snaps Y to band centre
+        function updatePitchCursor(x, y) {
+            if (!document.getElementById('pitchCursor')) return;
+            const bandIdx = _bandIdxForY(y);
+            const xPct    = (x / 300) * 100;
+            const yPct    = (bandIdx + 0.5) / METRE_BANDS.length * 100;
+            _placeCursor(xPct, yPct, bandIdx);
+        }
+
         // Auto-update configuration when inputs change
         document.addEventListener('DOMContentLoaded', function() {
             onCentreChange();   // populate lane dropdown for default centre (BLR)
@@ -1139,7 +1437,8 @@
             initializeController();
             loadSpeedTweaksFromStorage();  // restore saved speed corrections immediately so they show before JSON loads
             loadLaneJson();     // override default load with the selected lane JSON
-            
+            initPitchMap();     // build pitch map bands and wire up cursor interaction
+
             // Swing and spin are exclusive: picking a non-zero level for one resets the other to 0
             const swingSel = document.getElementById('swingLevel');
             const spinSel = document.getElementById('spinLevel');
@@ -1150,9 +1449,15 @@
                 if (parseInt(spinSel.value) !== 0) swingSel.value = '0';
             });
 
-            // Add real-time updates when inputs change
+            // Add real-time updates when inputs change — also sync pitch cursor
             ['speed', 'x', 'y', 'swingLevel', 'spinLevel'].forEach(id => {
                 document.getElementById(id).addEventListener('input', function() {
+                    if (id === 'x' || id === 'y') {
+                        updatePitchCursor(
+                            parseInt(document.getElementById('x').value) || 0,
+                            parseInt(document.getElementById('y').value) || 5
+                        );
+                    }
                     // Debounce the updates
                     clearTimeout(this.updateTimeout);
                     this.updateTimeout = setTimeout(getConfig, 500);
@@ -1523,7 +1828,8 @@
             if (!meta) return;
 
             // Fill calibration table from the speed_groups block in the JSON
-            const sg = meta.speed_groups;
+            // v12-parametric: speed_groups is at root level; older JSONs had it inside generation_metadata
+            const sg = bowlingController?.jsonData?.speed_groups ?? meta.speed_groups;
             if (sg) {
                 SPEED_GROUPS.forEach(g => {
                     const group = sg[g.key];
@@ -1544,16 +1850,13 @@
                 });
             }
 
-            // Fill RPM grid: at swing=0, spin=0, centre → L_RPM equals the base RPM for that speed
-            const data = bowlingController?.jsonData?.data;
-            if (data) {
+            // Fill RPM grid from rpm_map (v12-parametric) or legacy data structure
+            const rpmMap = bowlingController?.jsonData?.rpm_map;
+            if (rpmMap) {
                 [60, 70, 80, 90, 100, 110, 120, 130, 140, 150].forEach(spd => {
                     const el = document.getElementById(`rpm_${spd}`);
                     if (!el) return;
-                    const rpm = data[`${spd}_kmph`]
-                        ?.swing_levels?.swing_level_0
-                        ?.spin_levels?.spin_level_0
-                        ?.positions?.['centre - 0']?.L_RPM;
+                    const rpm = rpmMap[String(spd)];
                     if (rpm !== undefined) el.value = rpm;
                 });
             }
@@ -1622,7 +1925,8 @@
                 const data = await res.json();
                 if (data.status === 'ok') {
                     status.className = 'gen-status ok';
-                    status.textContent = `✅ ${data.centre} Lane ${data.lane} generated (${data.size_mb} MB) → copied to bowling_data.json & pitch-mapping.json`;
+                    const sizeStr = data.size_kb != null ? `${data.size_kb} KB` : `${data.size_mb} MB`;
+                    status.textContent = `✅ ${data.centre} Lane ${data.lane} generated (${sizeStr}) → copied to bowling_data.json & pitch-mapping.json`;
                     // Reload from the freshly generated lane JSON (no full page refresh)
                     setTimeout(() => {
                         calibPopulatedFromData = false;
@@ -1649,21 +1953,9 @@
 
         // ── Keyboard shortcuts
         document.addEventListener('keydown', function(event) {
-            if (event.ctrlKey || event.metaKey) {
-                switch(event.key) {
-                    case 'Enter':
-                        event.preventDefault();
-                        getConfig();
-                        break;
-                    case 'm':
-                        event.preventDefault();
-                        showMetrics();
-                        break;
-                    case 'i':
-                        event.preventDefault();
-                        showSupportedConfigs();
-                        break;
-                }
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                getConfig();
             }
         });
     </script>

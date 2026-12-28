@@ -7,7 +7,9 @@ Usage:
     python3 server.py
     Then open http://localhost:8080 in a browser.
 """
+import gzip
 import importlib.util
+import io
 import json
 import os
 import re
@@ -72,6 +74,42 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json(200, {'status': 'ok', 'generation_metadata': meta})
             except Exception as exc:
                 self._json(500, {'status': 'error', 'message': str(exc)})
+        elif self.path.split('?')[0].endswith('.json'):
+            # Serve JSON files with gzip compression — the zone-based JSON is 6+ MB raw
+            # but compresses to ~400 KB, preventing BrokenPipeError on slow connections.
+            file_path = self.translate_path(self.path)
+            if not os.path.isfile(file_path):
+                self.send_error(404, 'File not found')
+                return
+            try:
+                with open(file_path, 'rb') as f:
+                    raw = f.read()
+                accept_enc = self.headers.get('Accept-Encoding', '')
+                if 'gzip' in accept_enc:
+                    buf = io.BytesIO()
+                    with gzip.GzipFile(fileobj=buf, mode='wb', compresslevel=6) as gz:
+                        gz.write(raw)
+                    body = buf.getvalue()
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Encoding', 'gzip')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.send_header('Cache-Control', 'no-store')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(body)
+                else:
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(raw)))
+                    self.send_header('Cache-Control', 'no-store')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(raw)
+            except BrokenPipeError:
+                pass  # client disconnected mid-transfer — not a server error
+            except Exception as exc:
+                self._json(500, {'status': 'error', 'message': str(exc)})
         else:
             super().do_GET()
 
@@ -114,10 +152,11 @@ class Handler(SimpleHTTPRequestHandler):
                 # 4. Write calibration back into the Python source file
                 update_lane_defaults(centre, lane, rpm_map, speed_group_tuning)
 
-                size_mb = os.path.getsize(out_lane) / (1024 * 1024)
+                size_bytes = os.path.getsize(out_lane)
                 self._json(200, {
                     'status': 'ok',
-                    'size_mb': round(size_mb, 2),
+                    'size_kb': round(size_bytes / 1024, 1),
+                    'size_mb': round(size_bytes / (1024 * 1024), 2),
                     'centre': centre,
                     'lane': lane,
                 })
@@ -154,7 +193,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(404, {'status': 'not found'})
 
     def end_headers(self):
-        if self.path and ('bowling_data.json' in self.path or '.json' in self.path):
+        if self.path and ('.json' in self.path or '.js' in self.path):
             self.send_header('Cache-Control', 'no-store')
         super().end_headers()
 
@@ -167,6 +206,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
         self.wfile.write(body)
+
+    def handle_error(self, request, client_address):
+        # BrokenPipeError just means the client closed the connection — not a server fault.
+        import traceback
+        if issubclass(sys.exc_info()[0], BrokenPipeError):
+            return
+        traceback.print_exc()
 
     def log_message(self, fmt, *args):
         print(f'  {self.address_string()}  {fmt % args}')
