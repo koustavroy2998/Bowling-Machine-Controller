@@ -530,13 +530,16 @@ if __name__ == "__main__":
     )
 
     # Verification: show tilt and LR tilt at each metre anchor for each speed.
-    def nearest_anchor(anchors, y):
-        best, best_dist = anchors[0], abs(y - anchors[0][0])
-        for pt in anchors[1:]:
-            d = abs(y - pt[0])
-            if d < best_dist:
-                best, best_dist = pt, d
-        return best[1]
+    def interpolate_anchor(anchors, y):
+        if y <= anchors[0][0]:
+            return anchors[0][1]
+        if y >= anchors[-1][0]:
+            return anchors[-1][1]
+        for i in range(len(anchors) - 1):
+            y0, t0 = anchors[i]
+            y1, t1 = anchors[i + 1]
+            if y0 <= y <= y1:
+                return round(t0 + (t1 - t0) * (y - y0) / (y1 - y0))
 
     print("\n" + "="*72)
     print("VERIFICATION: Tilt at each metre distance (anchor lookup)")
@@ -544,13 +547,13 @@ if __name__ == "__main__":
     Y_METRES = [8, 12, 20, 32, 40, 52, 60, 70, 80]
     for s in [60, 70, 80, 90, 100, 110, 120, 130, 140, 150]:
         anchors = result['tilt_anchors'][str(s)]
-        vals = [nearest_anchor(anchors, y) for y in Y_METRES]
+        vals = [interpolate_anchor(anchors, y) for y in Y_METRES]
         print(f"  {s:3}  " + "  ".join(f"{v:5}" for v in vals))
     print("-"*72)
     print("VERIFICATION: LR Tilt at each metre distance")
     print(f"{'Speed':>5}  {'1m':>5}  {'2m':>5}  {'3m':>5}  {'4m':>5}  {'5m':>5}  {'6m':>5}  {'7m':>5}  {'8m':>5}  {'9m':>5}")
     for s in [60, 70, 80, 90, 100, 110, 120, 130, 140, 150]:
         anchors = result['lr_tilt_anchors'][str(s)]
-        vals = [nearest_anchor(anchors, y) for y in Y_METRES]
+        vals = [interpolate_anchor(anchors, y) for y in Y_METRES]
         print(f"  {s:3}  " + "  ".join(f"{v:5}" for v in vals))
     print("="*72)

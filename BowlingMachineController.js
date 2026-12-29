@@ -707,25 +707,29 @@ class BowlingMachineController {
     return (a['300'] - a['150']) / 150 * (x - 150);
   }
 
-  _nearestAnchor(anchors, y) {
-    let best = anchors[0], bestDist = Math.abs(y - anchors[0][0]);
-    for (let i = 1; i < anchors.length; i++) {
-      const d = Math.abs(y - anchors[i][0]);
-      if (d < bestDist) { bestDist = d; best = anchors[i]; }
+  _interpolateAnchor(anchors, y) {
+    if (y <= anchors[0][0]) return anchors[0][1];
+    if (y >= anchors[anchors.length - 1][0]) return anchors[anchors.length - 1][1];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const [y0, t0] = anchors[i];
+      const [y1, t1] = anchors[i + 1];
+      if (y >= y0 && y <= y1) {
+        return t0 + (t1 - t0) * (y - y0) / (y1 - y0);
+      }
     }
-    return best[1];
+    return anchors[anchors.length - 1][1];
   }
 
   _tiltForY(y, speed) {
     const anchors = this.jsonData.tilt_anchors?.[String(speed)];
     if (!anchors || anchors.length === 0) return 500;
-    return this._nearestAnchor(anchors, y);
+    return this._interpolateAnchor(anchors, y);
   }
 
   _lrTiltForY(y, speed) {
     const anchors = this.jsonData.lr_tilt_anchors?.[String(speed)];
     if (!anchors || anchors.length === 0) return 500;
-    return this._nearestAnchor(anchors, y);
+    return this._interpolateAnchor(anchors, y);
   }
 
   _getSpeedGroup(speed) {
