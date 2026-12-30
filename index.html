@@ -1008,8 +1008,8 @@
                     </select>
                 </div>
                 <div class="ctrl-group">
-                    <label for="x">X (0–300)</label>
-                    <input type="number" id="x" value="150" min="0" max="300" step="1">
+                    <label for="x">X (10–290)</label>
+                    <input type="number" id="x" value="150" min="10" max="290" step="1">
                 </div>
                 <div class="ctrl-group">
                     <label for="y">Y (5–90)</label>
@@ -1402,7 +1402,7 @@
                 const xPct    = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
                 const yPct    = Math.max(0, Math.min(1, (clientY - rect.top)  / rect.height));
 
-                const newX   = Math.round(xPct * 300);
+                const newX   = Math.round(10 + xPct * 280);
                 const mFrac  = yPct * 10;   // 0m–10m; 1m visual line → mFrac=1 → Y=5
                 const rawY   = _yForFracMetre(mFrac);
                 const newY   = Math.round(rawY * 2) / 2;  // nearest 0.5
@@ -1441,7 +1441,7 @@
 
             if (display) {
                 const sec    = _sectionForMFrac(mFrac);
-                const x      = Math.round((xPct / 100) * 300);
+                const x      = Math.round(10 + (xPct / 100) * 280);
                 const y      = parseFloat(document.getElementById('y').value);
                 const mLabel = (mFrac % 1 === 0) ? mFrac + 'm' : mFrac.toFixed(1) + 'm';
                 display.innerHTML = `X:&nbsp;${x} &nbsp;·&nbsp; Y:&nbsp;${y} &nbsp;·&nbsp; ${mLabel} &nbsp;—&nbsp; ${sec?.label ?? ''}`;
@@ -1451,7 +1451,7 @@
         function updatePitchCursor(x, y) {
             if (!document.getElementById('pitchCursor')) return;
             const mFrac = _fracMetreForY(y);
-            const xPct  = (x / 300) * 100;
+            const xPct  = ((x - 10) / 280) * 100;
             const yPct  = mFrac / 10 * 100;
             _placeCursor(xPct, yPct, mFrac);
         }

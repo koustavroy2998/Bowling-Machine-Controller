@@ -703,8 +703,9 @@ class BowlingMachineController {
 
   _panDeltaForX(x, fc) {
     const a = fc.pan_anchors;
-    if (x <= 150) return a['0'] + (a['150'] - a['0']) / 150 * x;
-    return (a['300'] - a['150']) / 150 * (x - 150);
+    const xc = Math.max(10, Math.min(290, x));
+    if (xc <= 150) return a['10'] + (a['150'] - a['10']) / 140 * (xc - 10);
+    return a['150'] + (a['290'] - a['150']) / 140 * (xc - 150);
   }
 
   _interpolateAnchor(anchors, y) {

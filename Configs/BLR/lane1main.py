@@ -22,18 +22,18 @@ _LANE_DEFAULTS = {
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
             "swing_pan": {
-                "1": 50,
-                "2": 100,
-                "3": 150,
-                "4": 200,
-                "5": 250
+                "1": 350,
+                "2": 400,
+                "3": 480,
+                "4": 480,
+                "5": 480
             },
             "swing_tilt": {
-                "1": 25,
-                "2": 25,
-                "3": 25,
-                "4": 25,
-                "5": 25
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
             },
             "swing_speed_tweak": {
                 "1": -5,
@@ -70,18 +70,18 @@ _LANE_DEFAULTS = {
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
             "swing_pan": {
-                "1": 50,
-                "2": 100,
-                "3": 150,
-                "4": 200,
-                "5": 250
+                "1": 350,
+                "2": 400,
+                "3": 480,
+                "4": 480,
+                "5": 480
             },
             "swing_tilt": {
-                "1": 25,
-                "2": 25,
-                "3": 25,
-                "4": 25,
-                "5": 25
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
             },
             "swing_speed_tweak": {
                 "1": -5,
@@ -118,18 +118,18 @@ _LANE_DEFAULTS = {
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
             "swing_pan": {
-                "1": 50,
-                "2": 100,
-                "3": 150,
-                "4": 200,
-                "5": 250
+                "1": 350,
+                "2": 400,
+                "3": 480,
+                "4": 480,
+                "5": 480
             },
             "swing_tilt": {
-                "1": 25,
-                "2": 25,
-                "3": 25,
-                "4": 25,
-                "5": 25
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
             },
             "swing_speed_tweak": {
                 "1": -5,
@@ -161,23 +161,23 @@ _LANE_DEFAULTS = {
             }
         },
         "G4_110_120": {
-            "pan_offset": 30,
+            "pan_offset": -80,
             "tilt_offset": 0,
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
             "swing_pan": {
-                "1": 50,
-                "2": 100,
-                "3": 150,
-                "4": 200,
-                "5": 250
+                "1": 350,
+                "2": 400,
+                "3": 480,
+                "4": 480,
+                "5": 480
             },
             "swing_tilt": {
-                "1": 25,
-                "2": 25,
-                "3": 25,
-                "4": 25,
-                "5": 25
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
             },
             "swing_speed_tweak": {
                 "1": -5,
@@ -209,23 +209,23 @@ _LANE_DEFAULTS = {
             }
         },
         "G5_130_140": {
-            "pan_offset": 30,
+            "pan_offset": -80,
             "tilt_offset": 0,
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
             "swing_pan": {
-                "1": 50,
-                "2": 100,
-                "3": 150,
-                "4": 200,
-                "5": 250
+                "1": 350,
+                "2": 400,
+                "3": 480,
+                "4": 480,
+                "5": 480
             },
             "swing_tilt": {
-                "1": 25,
-                "2": 25,
-                "3": 25,
-                "4": 25,
-                "5": 25
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
             },
             "swing_speed_tweak": {
                 "1": -5,
@@ -257,23 +257,23 @@ _LANE_DEFAULTS = {
             }
         },
         "G6_150": {
-            "pan_offset": 30,
+            "pan_offset": -80,
             "tilt_offset": 0,
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
             "swing_pan": {
-                "1": 50,
-                "2": 100,
-                "3": 150,
-                "4": 200,
-                "5": 250
+                "1": 350,
+                "2": 400,
+                "3": 480,
+                "4": 480,
+                "5": 480
             },
             "swing_tilt": {
-                "1": 25,
-                "2": 25,
-                "3": 25,
-                "4": 25,
-                "5": 25
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
             },
             "swing_speed_tweak": {
                 "1": 0,
@@ -325,7 +325,7 @@ def generate_minimal_bowling_dataset_with_rpm_map(
       LR   = nearest-anchor lookup from lr_tilt_anchors[speed] by Y position ± spin_lr_tilt[level]
       RPM  = rpm_map[speed] ± swing × swing_rpm_per_level + spin_rpm_boost + swing_rpm_deduct
 
-    pan_delta(x): piecewise linear — x=0 → -450, x=150 → 0, x=300 → +400
+    pan_delta(x): piecewise linear — x=10 → -420, x=150 → 0, x=290 → +420  (30 pan per 10 x-units)
 
     Y metre mapping (from batsman stumps):
       1m=5, 2m=12, 3m=20, 4m=32, 5m=40, 6m=52, 7m=60, 8m=70, 9m=80
@@ -468,10 +468,10 @@ def generate_minimal_bowling_dataset_with_rpm_map(
             'generated_timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
             'generator_version': 'v13-anchor',
             'formula': {
-                'swing_rpm_per_level': 20,
+                'swing_rpm_per_level': 15,
                 'spin_rpm_boost': 10,
                 'swing_rpm_deduct': -10,
-                'pan_anchors': {'0': -450, '150': 0, '300': 400},
+                'pan_anchors': {'10': -420, '150': 0, '290': 420},
                 'y_metre_map': {'1': 5, '2': 12, '3': 20, '4': 32, '5': 40, '6': 52, '7': 60, '8': 70, '9': 80},
             },
         },
