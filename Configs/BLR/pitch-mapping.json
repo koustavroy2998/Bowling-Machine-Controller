@@ -1,6 +1,6 @@
 {
   "generation_metadata": {
-    "generated_timestamp": "2026-12-29 15:32:30",
+    "generated_timestamp": "2026-12-30 13:52:21",
     "generator_version": "v13-anchor",
     "formula": {
       "swing_rpm_per_level": 20,
@@ -1104,7 +1104,7 @@
         110,
         120
       ],
-      "pan_offset": 0,
+      "pan_offset": 30,
       "tilt_offset": 0,
       "lr_tilt_offset": 0,
       "swing_pan": {
@@ -1155,7 +1155,7 @@
         130,
         140
       ],
-      "pan_offset": 0,
+      "pan_offset": 30,
       "tilt_offset": 0,
       "lr_tilt_offset": 0,
       "swing_pan": {
@@ -1205,7 +1205,7 @@
       "speeds": [
         150
       ],
-      "pan_offset": 0,
+      "pan_offset": 30,
       "tilt_offset": 0,
       "lr_tilt_offset": 0,
       "swing_pan": {

@@ -161,7 +161,7 @@ _LANE_DEFAULTS = {
             }
         },
         "G4_110_120": {
-            "pan_offset": 0,
+            "pan_offset": 30,
             "tilt_offset": 0,
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
@@ -209,7 +209,7 @@ _LANE_DEFAULTS = {
             }
         },
         "G5_130_140": {
-            "pan_offset": 0,
+            "pan_offset": 30,
             "tilt_offset": 0,
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
@@ -257,7 +257,7 @@ _LANE_DEFAULTS = {
             }
         },
         "G6_150": {
-            "pan_offset": 0,
+            "pan_offset": 30,
             "tilt_offset": 0,
             "lr_tilt_offset": 0,
             "short_pitch_tilt_extra": 0,
